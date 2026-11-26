@@ -7784,6 +7784,7 @@ MonoBehaviour:
   objectiveText: {fileID: 2038210322}
   nextPhaseButton: {fileID: 132854289}
   presentation: {fileID: 605892404}
+  ideController: {fileID: 1722718919}
 --- !u!4 &1612361840
 Transform:
   m_ObjectHideFlags: 0

@@ -6,10 +6,12 @@ public class PhaseManager : MonoBehaviour
     [SerializeField] private int faseAtual = 1;
 
     public int FaseAtual => faseAtual;
+    public int TotalFases => PhaseCatalog.Count;
+    public bool TemProximaFase => faseAtual < TotalFases;
 
     public bool AvancarFase()
     {
-        if (faseAtual >= 2)
+        if (!TemProximaFase)
         {
             return false;
         }
@@ -20,7 +22,7 @@ public class PhaseManager : MonoBehaviour
 
     public void DefinirFase(int novaFase)
     {
-        if (novaFase < 1 || novaFase > 2)
+        if (PhaseCatalog.Get(novaFase) == null)
         {
             Debug.LogWarning("Fase inválida: " + novaFase);
             return;

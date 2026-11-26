@@ -17,11 +17,12 @@ public class StoryPresentation : MonoBehaviour
 
     public void ShowPhase(int phase)
     {
-        chapter.text = phase == 1 ? "CAPITULO 01 :  PRIMEIRAS PALAVRAS" : "CAPITULO 02 :  PEQUENAS DESCOBERTAS";
-        progress.text = phase + " / 2";
-        if(example!=null)example.text=phase==1
-            ? "Experimente: <color=#7943CA>print</color>(<color=#B04337>\"Ola, mundo!\"</color>)"
-            : "quantidade = 3; <color=#7943CA>print</color>(quantidade)";
+        PhaseDefinition definition = PhaseCatalog.Get(phase);
+        if (definition == null) return;
+
+        chapter.text = definition.Chapter;
+        progress.text = $"{phase} / {PhaseCatalog.Count}";
+        if (example != null) example.text = definition.ObjectiveExample;
         storyBackground.color = phase == 1 ? babyColor : childhoodColor;
         illustration.sprite = phase == 1 || childhood == null ? nursery : childhood;
     }

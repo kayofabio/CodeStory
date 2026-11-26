@@ -15,11 +15,6 @@ public class SceneController : MonoBehaviour
         speechText.text = texto;
     }
 
-    public void PrepararPrimeirasPalavras()
-    {
-        MostrarFala("Toda grande historia comeca com uma pequena palavra.");
-    }
-
     public void MostrarPrimeirasPalavras(string saida)
     {
         speechText.text = "Lia disse suas primeiras palavras!";

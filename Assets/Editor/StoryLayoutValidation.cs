@@ -96,6 +96,11 @@ public static class StoryLayoutValidation
             var execute = all.Single(t => t.name == "ExecuteButton").GetComponent<Button>();
             var next = all.Single(t => t.name == "NextPhaseButton").GetComponent<Button>();
             var log = all.Single(t => t.name == "LogText").GetComponent<TMP_Text>();
+            var ending = all.Single(t => t.name == "EndingPanel").gameObject;
+            var endingTitle = all.Single(t => t.name == "EndingTitle").GetComponent<TMP_Text>();
+            var backToStory = all.Single(t => t.name == "BackToStory").GetComponent<Button>();
+            if (phase.FaseAtual != 1 || phase.TotalFases < 2 || !phase.TemProximaFase)
+                throw new Exception("Unexpected playable phases at startup");
             var bubble=all.Single(t=>t.name=="BabySpeechBubble").gameObject;
             var bubbleText=all.Single(t=>t.name=="BabySpeechText").GetComponent<TMP_Text>();
             var narrator=all.Single(t=>t.name=="SpeechText").GetComponent<TMP_Text>();
@@ -152,18 +157,32 @@ public static class StoryLayoutValidation
             if (!log.text.Contains("<b>texto</b>")) throw new Exception("Literal Python markup was changed");
             await Run("print("); if (!log.text.Contains("sintaxe")) throw new Exception("Syntax error feedback failed");
             if(bubble.activeSelf)throw new Exception("Stale bubble after syntax error");
+            if (!next.gameObject.activeSelf || !next.interactable)
+                throw new Exception("A syntax error removed the phase 1 unlock");
             next.onClick.Invoke();
             if(bubble.activeSelf)throw new Exception("Baby bubble leaked into phase 2");
-            if (phase.FaseAtual != 2) throw new Exception("Phase transition failed");
+            if (phase.FaseAtual != 2 || next.gameObject.activeSelf)
+                throw new Exception("Phase transition did not reach phase 2 or left Next unlocked");
+            if (input.text.Length != 0) throw new Exception("Editor did not clear after advancing");
             if(all.Single(t=>t.name=="StoryIllustration").GetComponent<Image>().sprite.name!="childhood-apples-approved")
                 throw new Exception("Phase 2 artwork not assigned");
             await Run("print(\"Ola!\")");
-            if(!bubble.activeSelf || bubbleText.text!="Ola!" || !log.text.Contains("variavel inteira quantidade"))
+            if (!bubble.activeSelf || bubbleText.text != "Ola!" || !log.text.Contains("variavel inteira quantidade")
+                || ending.activeSelf || next.gameObject.activeSelf)
                 throw new Exception("Phase 2 output without quantity did not preserve feedback/bubble");
             await Run("print(");
             if(bubble.activeSelf)throw new Exception("Phase 2 stale bubble on error");
+            await Run("quantidade = -1\nprint(quantidade)");
+            if (!ending.activeSelf || endingTitle.text != "Quantidade invalida" || next.gameObject.activeSelf)
+                throw new Exception("Negative quantity did not show the invalid outcome");
             await Run("quantidade = 3");
-            if(bubble.activeSelf)throw new Exception("Phase 2 bubble with no output");
+            if (bubble.activeSelf || ending.activeSelf || next.gameObject.activeSelf)
+                throw new Exception("A retry without output completed phase 2 or kept the prior ending");
+            await Run("quantidade = 0\nprint(\"Guardamos para depois.\")");
+            if (!ending.activeSelf || endingTitle.text != "Macas para depois" || next.gameObject.activeSelf != phase.TemProximaFase
+                || !bubble.activeSelf || bubbleText.text != "Guardamos para depois.")
+                throw new Exception("Zero quantity with nonnumeric output did not complete phase 2");
+            backToStory.onClick.Invoke();
             learn.onClick.Invoke();
             if (!learning.activeSelf || !learningTitle.text.Contains("inteiros"))
                 throw new Exception("Phase 2 learning content did not open");
@@ -172,14 +191,15 @@ public static class StoryLayoutValidation
                 throw new Exception("Phase 2 example did not reach the editor");
             await Run(input.text);
             if(!bubble.activeSelf || bubbleText.text!="3")throw new Exception("Phase 2 printed quantity missing from bubble");
-            if (!all.Single(t => t.name == "EndingPanel").gameObject.activeSelf) throw new Exception("Phase 2 ending failed");
-            all.Single(t => t.name == "BackToStory").GetComponent<Button>().onClick.Invoke();
-            if (all.Single(t => t.name == "EndingPanel").gameObject.activeSelf) throw new Exception("Dismiss ending failed");
+            if (!ending.activeSelf || next.gameObject.activeSelf != phase.TemProximaFase)
+                throw new Exception("Completing phase 2 did not show its ending or handled Next incorrectly");
+            backToStory.onClick.Invoke();
+            if (ending.activeSelf) throw new Exception("Dismiss ending failed");
             await Task.Delay(200);
             RenderPreviewSet("phase-two");
             all.Single(t=>t.name=="ClearButton").GetComponent<Button>().onClick.Invoke();
             if(input.text.Length!=0)throw new Exception("Clear did not clear the code");
-            report = "PASS: phase 1 print-only restriction; starter without print; no bubble on empty output/errors in either phase; separate narration and speech; phase 2 approved artwork and print bubble (with/without quantity); 30-line gutter; clear and hint; live Python UTF-8; execute lock/unlock; progression; learning panel and examples in both phases; integer evaluation; ending dismiss.";
+            report = "PASS: phase 1 print-only restriction; starter without print; no bubble on empty output/errors in either phase; separate narration and speech; phase 2 approved artwork and print bubble (with/without quantity); 30-line gutter; clear and hint; live Python UTF-8; execute lock/unlock; phase transition and editor reset; learning panel and examples in both phases; phase 2 output and integer validation; ending and dismissal.";
         }
         catch (Exception e) { report = "FAIL: " + e; }
         File.WriteAllText("Temp/CodeStoryValidation/play-tests.txt", report);

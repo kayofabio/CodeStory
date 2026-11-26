@@ -3,6 +3,32 @@ public class PhaseEvaluator
 {
     private const int LimiteCaracteres = 30;
 
+    public ResultadoFase Avaliar(int fase, PythonExecutionResult resultado)
+    {
+        if (string.IsNullOrEmpty(resultado.saida))
+        {
+            return new ResultadoFase(null, null, null, concluida: false,
+                feedback: "> Codigo executado com sucesso, sem saida.");
+        }
+
+        switch (fase)
+        {
+            case 1:
+                return AvaliarFase1(resultado.saida);
+            case 2:
+                if (resultado.temQuantidade)
+                {
+                    return AvaliarFase2(resultado.quantidade);
+                }
+
+                return new ResultadoFase(null, null, null, concluida: false,
+                    feedback: "> Voce precisa criar a variavel inteira quantidade.");
+            default:
+                return new ResultadoFase(null, null, null, concluida: false,
+                    feedback: "> Esta fase ainda nao esta implementada.");
+        }
+    }
+
     public ResultadoFase AvaliarFase1(string saida)
     {
         if (saida.Length > LimiteCaracteres)
@@ -31,7 +57,8 @@ public class PhaseEvaluator
             return new ResultadoFase(
                 "",
                 "Quantidade invalida",
-                "A quantidade de macas nao pode ser negativa."
+                "A quantidade de macas nao pode ser negativa.",
+                concluida: false
             );
         }
 
@@ -67,15 +94,21 @@ public class ResultadoFase
     public string Fala { get; }
     public string TituloFinal { get; }
     public string MensagemFinal { get; }
+    public bool Concluida { get; }
+    public string Feedback { get; }
 
     public ResultadoFase(
         string fala,
         string tituloFinal,
-        string mensagemFinal)
+        string mensagemFinal,
+        bool concluida = true,
+        string feedback = null)
     {
         Fala = fala;
         TituloFinal = tituloFinal;
         MensagemFinal = mensagemFinal;
+        Concluida = concluida;
+        Feedback = feedback;
     }
 
     public bool TemFinalAlternativo =>

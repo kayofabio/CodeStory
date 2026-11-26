@@ -171,7 +171,9 @@ public static class StoryLayoutBuilder
         Assign(presentation,"example",example); Assign(presentation, "chapter", chapter); Assign(presentation, "progress", progress);
         Assign(presentation, "storyBackground", story.GetComponent<Image>()); Assign(presentation, "illustration", art); Assign(presentation, "nursery", sprite);
         Assign(presentation, "childhood", ImportArt("Assets/Art/Story/childhood-apples-approved.png"));
-        Assign(UnityEngine.Object.FindAnyObjectByType<GameManager>(), "presentation", presentation);
+        var gameManager = UnityEngine.Object.FindAnyObjectByType<GameManager>();
+        Assign(gameManager, "presentation", presentation);
+        Assign(gameManager, "ideController", controller);
         EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene);
         Debug.Log("CodeStory: layout atualizado e salvo em MVP.");
     }

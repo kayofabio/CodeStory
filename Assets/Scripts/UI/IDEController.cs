@@ -26,9 +26,8 @@ public class IDEController : MonoBehaviour
     public void LimparCodigo() { codeInput.text = ""; codeInput.ActivateInputField(); }
     public void MostrarDica()
     {
-        logController.MostrarMensagem(phaseManager.FaseAtual == 1
-            ? "> DICA\nUse print() e coloque sua mensagem entre aspas.\nExemplo: print(\"Ola, mundo!\")"
-            : "> DICA\nCrie uma variavel inteira, sem aspas, e mostre seu valor.\nquantidade = 3\nprint(quantidade)");
+        PhaseDefinition definition = PhaseCatalog.Get(phaseManager.FaseAtual);
+        if (definition != null) logController.MostrarMensagem(definition.Hint);
     }
 
     public void PreencherCodigo(string codigo)

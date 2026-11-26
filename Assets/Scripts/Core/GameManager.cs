@@ -10,6 +10,7 @@ public class GameManager : MonoBehaviour
     [SerializeField] private TMPro.TMP_Text objectiveText;
     [SerializeField] private UnityEngine.UI.Button nextPhaseButton;
     [SerializeField] private StoryPresentation presentation;
+    [SerializeField] private IDEController ideController;
     public event System.Action<bool> ExecutionStateChanged;
     private bool executing;
     private PythonRunner pythonRunner;
@@ -22,25 +23,35 @@ public class GameManager : MonoBehaviour
         phaseEvaluator = new PhaseEvaluator();
         nextPhaseButton.gameObject.SetActive(false);
         nextPhaseButton.onClick.AddListener(AvancarParaProximaFase);
-        if (presentation != null) presentation.ShowPhase(phaseManager.FaseAtual);
+        ApresentarFaseAtual();
     }
 
     public async void ExecutarCodigo(string codigo)
     {
         if (executing) return;
+        int numeroFase = phaseManager.FaseAtual;
+        var fase = PhaseCatalog.Get(numeroFase);
+        if (fase == null)
+        {
+            logController.MostrarMensagem("> Esta fase ainda nao esta implementada.");
+            return;
+        }
+
+        bool primeirasPalavras = numeroFase == 1;
         executing = true;
-        if (phaseManager.FaseAtual == 1) sceneController.PrepararPrimeirasPalavras();
-        else sceneController.OcultarBalao();
-        ExecutionStateChanged?.Invoke(true);
-        nextPhaseButton.interactable = false;
         try
         {
+            endingController.OcultarFinal();
+            if (primeirasPalavras) sceneController.MostrarFala(fase.Intro);
+            else sceneController.OcultarBalao();
+            nextPhaseButton.interactable = false;
+            ExecutionStateChanged?.Invoke(true);
             logController.MostrarMensagem(
                 "> Executando codigo Python..."
             );
 
-            var resultado = await pythonRunner.ExecutarAsync(codigo, phaseManager.FaseAtual == 1);
-            if (this == null) return;
+            var resultado = await pythonRunner.ExecutarAsync(codigo, fase.PrintOnly);
+            if (this == null || phaseManager.FaseAtual != numeroFase) return;
 
             if (!string.IsNullOrEmpty(resultado.erro))
             {
@@ -81,51 +92,19 @@ public class GameManager : MonoBehaviour
 
                 return;
             }
-
-
-            if (string.IsNullOrEmpty(resultado.saida))
+            var avaliacao = phaseEvaluator.Avaliar(numeroFase, resultado);
+            if (avaliacao.Feedback != null)
             {
-                logController.MostrarMensagem(
-                    "> Codigo executado com sucesso, sem saida."
-                );
-
+                if (!primeirasPalavras && !string.IsNullOrEmpty(resultado.saida))
+                    sceneController.MostrarSaida(resultado.saida, numeroFase);
+                logController.MostrarMensagem(avaliacao.Feedback);
                 return;
             }
 
-            if (phaseManager.FaseAtual == 1)
+            if (avaliacao.Concluida && phaseManager.TemProximaFase)
             {
                 nextPhaseButton.gameObject.SetActive(true);
             }
-            else sceneController.MostrarSaida(resultado.saida, phaseManager.FaseAtual);
-
-
-            ResultadoFase avaliacao;
-
-            switch (phaseManager.FaseAtual)
-            {
-                case 1:
-                    avaliacao = phaseEvaluator.AvaliarFase1(resultado.saida);
-                    break;
-
-                case 2:
-                    if (!resultado.temQuantidade)
-                    {
-                        logController.MostrarMensagem(
-                            "> Voce precisa criar a variavel inteira quantidade."
-                        );
-                        return;
-                    }
-
-                    avaliacao = phaseEvaluator.AvaliarFase2(resultado.quantidade);
-                    break;
-
-                default:
-                    logController.MostrarMensagem(
-                        "> Esta fase ainda nao esta implementada."
-                    );
-                    return;
-            }
-
 
             string mensagemLog =
                 "> Codigo executado com sucesso.\n> " + resultado.saida;
@@ -137,18 +116,13 @@ public class GameManager : MonoBehaviour
                     avaliacao.MensagemFinal
                 );
             }
-            else
-            {
-                endingController.OcultarFinal();
-            }
-
             logController.MostrarMensagem(mensagemLog);
-            if (phaseManager.FaseAtual == 1)
+            if (primeirasPalavras)
                 sceneController.MostrarPrimeirasPalavras(resultado.saida);
             else
             {
                 sceneController.MostrarFala(avaliacao.Fala);
-                sceneController.MostrarSaida(resultado.saida, phaseManager.FaseAtual);
+                sceneController.MostrarSaida(resultado.saida, numeroFase);
             }
         }
         finally
@@ -164,6 +138,8 @@ public class GameManager : MonoBehaviour
 
     private void AvancarParaProximaFase()
     {
+        if (executing || !nextPhaseButton.gameObject.activeSelf) return;
+
         if (!phaseManager.AvancarFase())
         {
             logController.MostrarMensagem(
@@ -174,20 +150,22 @@ public class GameManager : MonoBehaviour
             return;
         }
 
+        if (ideController != null) ideController.LimparCodigo();
         endingController.OcultarFinal();
         nextPhaseButton.gameObject.SetActive(false);
+        ApresentarFaseAtual();
+    }
 
-        sceneController.MostrarFala("Lia cresceu! Agora vamos ajuda-la a contar as macas do lanche.");
-        if (presentation != null) presentation.ShowPhase(phaseManager.FaseAtual);
+    private void ApresentarFaseAtual()
+    {
+        int numeroFase = phaseManager.FaseAtual;
+        var fase = PhaseCatalog.Get(numeroFase);
+        if (fase == null) return;
 
-        objectiveText.text =
-            "Fase 2 — Guardando numeros inteiros\n" +
-            "Ajude Lia a separar as macas. " +
-            "Crie a variavel inteira quantidade e use print() para exibi-la.";
-
-        logController.MostrarMensagem(
-            "> Fase 2 iniciada. Prepare seu codigo Python!"
-        );
+        if (presentation != null) presentation.ShowPhase(numeroFase);
+        sceneController.MostrarFala(fase.Intro);
+        objectiveText.text = fase.Objective;
+        logController.MostrarMensagem(fase.IntroLog);
     }
 
 }
