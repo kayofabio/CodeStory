@@ -36,7 +36,7 @@ public static class StoryLayoutBuilder
         root = scene.GetRootGameObjects().Single(g => g.name == "Canvas").transform.Find("MainPanel");
         pixelFont = ImportFont("PressStart2P"); codeFont = ImportFont("IBMPlexMonoMedium"); font = ImportFont("VT323");
         // Remove only the decorative objects authored by earlier versions of this tool.
-        string[] legacy = { "FrameShine", "CornerFalseFalse", "CornerFalseTrue", "CornerTrueFalse", "CornerTrueTrue", "ToolbarSpace", "ToolbarCloud", "ToolbarStar", "HeaderCloud", "HeaderStar", "FooterStar" };
+        string[] legacy = { "FrameShine", "CornerFalseFalse", "CornerFalseTrue", "CornerTrueFalse", "CornerTrueTrue", "ToolbarSpace", "ToolbarCloud", "ToolbarStar", "HeaderCloud", "HeaderStar", "FooterStar", "ToolbarToys", "ToolbarCloudArt" };
         foreach (var t in root.GetComponentsInChildren<Transform>(true).Reverse())
             if (legacy.Contains(t.name) || (t.parent != null && t.parent.name == "Masthead" && t.name.StartsWith("Star"))) UnityEngine.Object.DestroyImmediate(t.gameObject);
         var scaler = root.GetComponentInParent<CanvasScaler>();
@@ -98,8 +98,7 @@ public static class StoryLayoutBuilder
         UnityEditor.Events.UnityEventTools.AddPersistentListener(clear.onClick,controller.LimparCodigo);
         UnityEditor.Events.UnityEventTools.RemovePersistentListener(hint.onClick,controller.MostrarDica);
         UnityEditor.Events.UnityEventTools.AddPersistentListener(hint.onClick,controller.MostrarDica);
-        Icon("ToolbarToys",ide,PixelIcon.Kind.Blocks,1,0,-88,20,-24,88);
-        Icon("ToolbarCloudArt",ide,PixelIcon.Kind.Cloud,1,0,-170,18,-100,52);
+        BuildLearningPanel(ide, controller);
         var highlighter = input.GetComponent<PythonSyntaxHighlight>() ?? input.gameObject.AddComponent<PythonSyntaxHighlight>();
         var codeDisplay = GetOrCreate("SyntaxOverlay", input.textComponent.transform, typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
         Place(codeDisplay.transform, input.textComponent.transform, 0, 0, 1, 1, 0, 0, 0, 0);
@@ -153,7 +152,7 @@ public static class StoryLayoutBuilder
         Icon("ProgressStar",story,PixelIcon.Kind.Star,.53f,0,0,19,30,49);
         var next = Find("NextPhaseButton").GetComponent<Button>();
         Place(next.transform, story, .61f, 0, 1, 0, 0, 16, -18, 53);
-        StyleButton(next, Mint, "Proxima fase"); next.GetComponentInChildren<TMP_Text>().fontSize=18;next.gameObject.SetActive(false);
+        StyleButton(next, Mint, "Proxima fase"); next.GetComponentInChildren<TMP_Text>(true).fontSize=18;next.gameObject.SetActive(false);
         var ending = Find("EndingPanel");
         Place(ending, story, 0, .29f, 1, .74f, 18, 8, -18, -8); Paint(ending, Cream);
         var endingTitle = Find("EndingTitle").GetComponent<TMP_Text>();
@@ -162,7 +161,7 @@ public static class StoryLayoutBuilder
         Place(endingDescription.transform, ending, 0, .25f, 1, .70f, 24, 4, -24, -8); TextStyle(endingDescription, 21);
         var close = GetOrCreate("BackToStory", ending, typeof(Image), typeof(Button)).GetComponent<Button>();
         Place(close.transform, ending, 0, 0, 1, .23f, 24, 18, -24, -4);
-        if (close.GetComponentInChildren<TMP_Text>() == null) Label("Text", close.transform, "", 22, FontStyles.Normal, 0, 0, 1, 1, 8, 2, -8, -2);
+        if (close.GetComponentInChildren<TMP_Text>(true) == null) Label("Text", close.transform, "", 22, FontStyles.Normal, 0, 0, 1, 1, 8, 2, -8, -2);
         StyleButton(close, Lavender, "Voltar a historia");
         var endingController = UnityEngine.Object.FindAnyObjectByType<EndingController>();
         UnityEditor.Events.UnityEventTools.RemovePersistentListener(close.onClick, endingController.OcultarFinal);
@@ -175,6 +174,40 @@ public static class StoryLayoutBuilder
         Assign(UnityEngine.Object.FindAnyObjectByType<GameManager>(), "presentation", presentation);
         EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene);
         Debug.Log("CodeStory: layout atualizado e salvo em MVP.");
+    }
+
+    static void BuildLearningPanel(Transform ide, IDEController controller)
+    {
+        var learn = NewButton("LearnButton", ide, "Aprender", PixelIcon.Kind.Book, .74f, 1);
+        Place(learn.transform, ide, .74f, 0, 1, 0, 0, 24, -26, 84);
+        learn.GetComponentInChildren<TMP_Text>(true).fontSize = 22;
+        var overlay = Plain("LearningOverlay", root, new Color(.16f, .15f, .33f, .65f), 0, 0, 1, 1, 0, 0, 0, 0);
+        overlay.GetComponent<Image>().raycastTarget = true;
+        overlay.SetAsLastSibling();
+
+        var panel = Box("LearningPanel", overlay, Cream);
+        Place(panel, overlay, .16f, .12f, .84f, .88f, 0, 0, 0, 0);
+        var title = Label("LearningTitle", panel, "", 38, FontStyles.Bold, 0, 1, 1, 1, 32, -88, -32, -20);
+        var content = panel.Find("LearningScroll/LearningContent")?.GetComponent<TMP_Text>()
+            ?? Label("LearningContent", panel, "", 25, FontStyles.Normal, 0, 0, 1, 1, 0, 0, 0, 0);
+        ScrollText(panel, content, "LearningScroll", 32, 105, -32, -92, 25);
+        content.richText = true;
+
+        var useExample = NewButton("UseExampleButton", panel, "Usar exemplo", PixelIcon.Kind.Document, .06f, .47f);
+        StyleButton(useExample, Mint, "Usar exemplo");
+        ButtonIcon(useExample, PixelIcon.Kind.Document);
+        var close = NewButton("CloseLearningButton", panel, "Fechar", PixelIcon.Kind.Book, .53f, .94f);
+
+        var learning = ide.GetComponent<LearningPanelController>() ?? ide.gameObject.AddComponent<LearningPanelController>();
+        Assign(learning, "learningPanel", overlay.gameObject);
+        Assign(learning, "learningTitle", title);
+        Assign(learning, "learningContent", content);
+        Assign(learning, "learnButton", learn);
+        Assign(learning, "closeButton", close);
+        Assign(learning, "useExampleButton", useExample);
+        Assign(learning, "phaseManager", UnityEngine.Object.FindAnyObjectByType<PhaseManager>());
+        Assign(learning, "ideController", controller);
+        overlay.gameObject.SetActive(false);
     }
 
     static Transform Find(string name) => root.GetComponentsInChildren<Transform>(true).Single(t => t.name == name);
@@ -221,12 +254,12 @@ public static class StoryLayoutBuilder
     static void ButtonIcon(Button button,PixelIcon.Kind kind)
     {
         Icon("ActionIcon",button.transform,kind,0,.5f,18,-16,50,16);
-        var text=button.GetComponentInChildren<TMP_Text>();Place(text.transform,button.transform,0,0,1,1,57,4,-10,-4);
+        var text=button.GetComponentInChildren<TMP_Text>(true);Place(text.transform,button.transform,0,0,1,1,57,4,-10,-4);
     }
     static Button NewButton(string name,Transform parent,string title,PixelIcon.Kind kind,float left,float right)
     {
         var button=GetOrCreate(name,parent,typeof(Image),typeof(Button)).GetComponent<Button>();
-        if(button.GetComponentInChildren<TMP_Text>()==null)Label("Label",button.transform,title,22,FontStyles.Normal,0,0,1,1,0,0,0,0);
+        if(button.GetComponentInChildren<TMP_Text>(true)==null)Label("Label",button.transform,title,22,FontStyles.Normal,0,0,1,1,0,0,0,0);
         Place(button.transform,parent,left,0,right,0,0,24,0,84);StyleButton(button,Hex("F2EEFC"),title);ButtonIcon(button,kind);return button;
     }
     static void TextStyle(TMP_Text t, float size)
@@ -255,7 +288,7 @@ public static class StoryLayoutBuilder
     {
         Paint(button.transform, color); button.GetComponent<PixelFrame>().style=PixelFrame.Style.Button; button.targetGraphic = button.GetComponent<Image>(); button.targetGraphic.raycastTarget = true;
         var colors = ColorBlock.defaultColorBlock; colors.highlightedColor = new Color(.9f, .95f, 1); colors.pressedColor = new Color(.75f, .83f, .95f); button.colors = colors;
-        var label = button.GetComponentInChildren<TMP_Text>(); TextStyle(label, 24); label.font = codeFont; label.text = text; label.fontStyle = FontStyles.Bold; label.alignment = TextAlignmentOptions.Center;
+        var label = button.GetComponentInChildren<TMP_Text>(true); TextStyle(label, 24); label.font = codeFont; label.text = text; label.fontStyle = FontStyles.Bold; label.alignment = TextAlignmentOptions.Center;
         Place(label.transform, button.transform, 0, 0, 1, 1, 10, 3, -10, -3);
     }
     static void ScrollText(Transform parent, TMP_Text text, string name, float l, float b, float r, float top, float size)

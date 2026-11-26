@@ -101,6 +101,23 @@ public static class StoryLayoutValidation
             var narrator=all.Single(t=>t.name=="SpeechText").GetComponent<TMP_Text>();
             if(input.text.Contains("print("))throw new Exception("Starter code already contains the answer");
             if(bubble.activeSelf)throw new Exception("Bubble visible before first output");
+            var learning = all.Single(t => t.name == "LearningOverlay").gameObject;
+            var learn = all.Single(t => t.name == "LearnButton").GetComponent<Button>();
+            var closeLearning = all.Single(t => t.name == "CloseLearningButton").GetComponent<Button>();
+            var useExample = all.Single(t => t.name == "UseExampleButton").GetComponent<Button>();
+            var learningTitle = all.Single(t => t.name == "LearningTitle").GetComponent<TMP_Text>();
+            if (learning.activeSelf) throw new Exception("Learning panel visible on startup");
+            string starter = input.text;
+            learn.onClick.Invoke();
+            if (!learning.activeSelf || !learningTitle.text.Contains("print()"))
+                throw new Exception("Phase 1 learning content did not open");
+            closeLearning.onClick.Invoke();
+            if (learning.activeSelf || input.text != starter)
+                throw new Exception("Closing the learning panel affected the editor");
+            learn.onClick.Invoke();
+            useExample.onClick.Invoke();
+            if (learning.activeSelf || input.text != "print(\"Olá!\")")
+                throw new Exception("Phase 1 example did not reach the editor");
             input.text=string.Join("\n",Enumerable.Range(1,30).Select(i=>"# linha "+i));
             input.GetComponent<CodeLineNumbers>().Refresh();
             if(!all.Single(t=>t.name=="LineNumbers").GetComponent<TMP_Text>().text.Contains("30"))throw new Exception("Line number gutter did not follow 30 lines");
@@ -147,7 +164,13 @@ public static class StoryLayoutValidation
             if(bubble.activeSelf)throw new Exception("Phase 2 stale bubble on error");
             await Run("quantidade = 3");
             if(bubble.activeSelf)throw new Exception("Phase 2 bubble with no output");
-            await Run("quantidade = 3\nprint(quantidade)");
+            learn.onClick.Invoke();
+            if (!learning.activeSelf || !learningTitle.text.Contains("inteiros"))
+                throw new Exception("Phase 2 learning content did not open");
+            useExample.onClick.Invoke();
+            if (learning.activeSelf || input.text != "quantidade = 3\nprint(quantidade)")
+                throw new Exception("Phase 2 example did not reach the editor");
+            await Run(input.text);
             if(!bubble.activeSelf || bubbleText.text!="3")throw new Exception("Phase 2 printed quantity missing from bubble");
             if (!all.Single(t => t.name == "EndingPanel").gameObject.activeSelf) throw new Exception("Phase 2 ending failed");
             all.Single(t => t.name == "BackToStory").GetComponent<Button>().onClick.Invoke();
@@ -156,7 +179,7 @@ public static class StoryLayoutValidation
             RenderPreviewSet("phase-two");
             all.Single(t=>t.name=="ClearButton").GetComponent<Button>().onClick.Invoke();
             if(input.text.Length!=0)throw new Exception("Clear did not clear the code");
-            report = "PASS: phase 1 print-only restriction; starter without print; no bubble on empty output/errors in either phase; separate narration and speech; phase 2 approved artwork and print bubble (with/without quantity); 30-line gutter; clear and hint; live Python UTF-8; execute lock/unlock; progression; integer evaluation; ending dismiss.";
+            report = "PASS: phase 1 print-only restriction; starter without print; no bubble on empty output/errors in either phase; separate narration and speech; phase 2 approved artwork and print bubble (with/without quantity); 30-line gutter; clear and hint; live Python UTF-8; execute lock/unlock; progression; learning panel and examples in both phases; integer evaluation; ending dismiss.";
         }
         catch (Exception e) { report = "FAIL: " + e; }
         File.WriteAllText("Temp/CodeStoryValidation/play-tests.txt", report);

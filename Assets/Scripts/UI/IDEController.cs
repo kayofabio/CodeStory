@@ -30,4 +30,11 @@ public class IDEController : MonoBehaviour
             ? "> DICA\nUse print() e coloque sua mensagem entre aspas.\nExemplo: print(\"Ola, mundo!\")"
             : "> DICA\nCrie uma variavel inteira, sem aspas, e mostre seu valor.\nquantidade = 3\nprint(quantidade)");
     }
+
+    public void PreencherCodigo(string codigo)
+    {
+        codeInput.text = codigo;
+        codeInput.ActivateInputField();
+        codeInput.MoveTextEnd(false);
+    }
 }
