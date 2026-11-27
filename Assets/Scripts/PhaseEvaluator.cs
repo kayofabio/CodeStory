@@ -23,9 +23,35 @@ public class PhaseEvaluator
 
                 return new ResultadoFase(null, null, null, concluida: false,
                     feedback: "> Voce precisa criar a variavel inteira quantidade.");
+            case 3:
+                return AvaliarPiquenique(resultado);
             default:
                 return new ResultadoFase(null, null, null, concluida: false,
                     feedback: "> Esta fase ainda nao esta implementada.");
+        }
+    }
+
+    private ResultadoFase AvaliarPiquenique(PythonExecutionResult resultado)
+    {
+        switch (resultado.gruposPiquenique)
+        {
+            case 2:
+                return new ResultadoFase(
+                    "Cinco maçãs para cada grupo!",
+                    "Piquenique pronto!",
+                    "Lia montou duas cestas com cinco maçãs cada. Há uma cesta em cada ponta da toalha."
+                );
+            case 5:
+                return new ResultadoFase(
+                    "Duas maçãs para cada grupo!",
+                    "Maçãs para cinco grupos",
+                    "Lia preparou cinco porções com duas maçãs cada. Os grupos levam suas porções para brincar no parque."
+                );
+            default:
+                string orientacao = string.IsNullOrEmpty(resultado.orientacaoPiquenique)
+                    ? "Confira os cálculos do piquenique e mostre os resultados com print()."
+                    : resultado.orientacaoPiquenique;
+                return new ResultadoFase(null, null, null, concluida: false, feedback: "> " + orientacao);
         }
     }
 

@@ -11,7 +11,8 @@ public class PythonRunner
     private const int TempoLimiteMs = 10000;
     private const string PrefixoResultado = "__UNITY_RESULT__";
 
-    public async Task<PythonExecutionResult> ExecutarAsync(string codigo, bool apenasPrint = false)
+    public async Task<PythonExecutionResult> ExecutarAsync(
+        string codigo, bool apenasPrint = false, bool avaliarPiquenique = false)
     {
         string pastaTemp = Application.temporaryCachePath;
 
@@ -50,7 +51,9 @@ public class PythonRunner
             {
                 FileName = "python",
                 Arguments = "\"" + caminhoWrapper + "\" \"" +
-                            caminhoCodigo + "\"" + (apenasPrint ? " --apenas-print" : ""),
+                            caminhoCodigo + "\"" +
+                            (apenasPrint ? " --apenas-print" : "") +
+                            (avaliarPiquenique ? " --piquenique" : ""),
                 UseShellExecute = false,
                 RedirectStandardOutput = true,
                 RedirectStandardError = true,

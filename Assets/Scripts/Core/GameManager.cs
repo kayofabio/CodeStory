@@ -50,7 +50,7 @@ public class GameManager : MonoBehaviour
                 "> Executando codigo Python..."
             );
 
-            var resultado = await pythonRunner.ExecutarAsync(codigo, fase.PrintOnly);
+            var resultado = await pythonRunner.ExecutarAsync(codigo, fase.PrintOnly, avaliarPiquenique: numeroFase == 3);
             if (this == null || phaseManager.FaseAtual != numeroFase) return;
 
             if (!string.IsNullOrEmpty(resultado.erro))

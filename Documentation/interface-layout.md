@@ -63,3 +63,10 @@ Apos saida valida, SceneController mostra a narracao fixa "Lia disse suas primei
 Testes de Play incluem codigo inicial sem print, balao inicialmente oculto, comentario sem saida sem celebracao, separacao entre narrador e fala com acentos, erro sem balao antigo e passagem para fase 2 sem o balao.
 
 Fase 1: o wrapper valida a arvore Python antes de executar. Aceita apenas chamadas diretas de print com argumentos literais (e sep/end literais), comentarios e linhas vazias. Outros comandos retornam FASE1_APENAS_PRINT, exibido no console e narrador como algo que Lia ainda nao aprendeu. Fase 2 permanece sem esta restricao. Validacao: 5 testes Python passaram (13 casos de comandos bloqueados); compilacao C# sem erros. O teste Play foi ampliado, mas nao executado nesta alteracao.
+
+
+## Arte da fase 3
+
+A ilustração `Assets/Art/Story/picnic-apples.png` foi gerada com a ferramenta integrada ImageGen usando a imagem da infância da Lia como referência.
+
+> Use case: illustration-story. Create the next scene for the original CodeStory game by reimagining this reference as an outdoor picnic. Keep Lia’s recognizable brown forehead curl, rosy cheeks, smiling face, and blue sweater with a small bear on it. Show Lia sitting on a blue-and-cream checkered picnic blanket, organizing red apples between two small wicker baskets, in a sunny park under a leafy apple tree. Match the reference’s crisp pixel-art clusters, warm golden sunlight, approachable children's storybook proportions, and soft lavender shadows. Landscape 3:2, full bleed. Place Lia near the horizontal center with her head, hands, apples, and baskets in the central 70%, so they remain visible when cropped. Keep the upper left quiet with blue sky so the game can overlay a speech bubble. Draw the baskets naturally without emphasizing a count of visible apples. No letters, numbers, overlays, frames, logos or watermark.

@@ -92,7 +92,8 @@ public static class StoryLayoutBuilder
         var hint=NewButton("HintButton",ide,"Dica",PixelIcon.Kind.Bulb,.54f,.72f);
         var controller=ide.GetComponent<IDEController>();
         Assign(controller,"executeButton",execute);Assign(controller,"clearButton",clear);Assign(controller,"hintButton",hint);
-        Assign(controller,"phaseManager",UnityEngine.Object.FindAnyObjectByType<PhaseManager>());
+        var phaseManager = UnityEngine.Object.FindAnyObjectByType<PhaseManager>();
+        Assign(controller,"phaseManager",phaseManager);
         Assign(controller,"logController",log.GetComponent<LogController>());
         UnityEditor.Events.UnityEventTools.RemovePersistentListener(clear.onClick,controller.LimparCodigo);
         UnityEditor.Events.UnityEventTools.AddPersistentListener(clear.onClick,controller.LimparCodigo);
@@ -147,7 +148,7 @@ public static class StoryLayoutBuilder
         var exampleBox=Plain("ExampleBox",objective,Hex("FFF0D6"),0,0,1,0,94,16,-20,52);
         var example=Label("Example",exampleBox,"Experimente: <color=#7943CA>print</color>(<color=#B04337>\"Ola, mundo!\"</color>)",18,FontStyles.Normal,0,0,1,1,10,2,-10,-2);
         example.richText=true;
-        var progress = Label("Progress", story, "1 / 2", 24, FontStyles.Normal, .33f, 0, .5f, 0, 0, 18, 0, 50);
+        var progress = Label("Progress", story, $"1 / {phaseManager.TotalFases}", 24, FontStyles.Normal, .33f, 0, .5f, 0, 0, 18, 0, 50);
         Icon("FooterCloudLeft",story,PixelIcon.Kind.Cloud,0,0,26,15,90,46);
         Icon("ProgressStar",story,PixelIcon.Kind.Star,.53f,0,0,19,30,49);
         var next = Find("NextPhaseButton").GetComponent<Button>();
@@ -171,6 +172,7 @@ public static class StoryLayoutBuilder
         Assign(presentation,"example",example); Assign(presentation, "chapter", chapter); Assign(presentation, "progress", progress);
         Assign(presentation, "storyBackground", story.GetComponent<Image>()); Assign(presentation, "illustration", art); Assign(presentation, "nursery", sprite);
         Assign(presentation, "childhood", ImportArt("Assets/Art/Story/childhood-apples-approved.png"));
+        Assign(presentation, "picnic", ImportArt("Assets/Art/Story/picnic-apples.png"));
         var gameManager = UnityEngine.Object.FindAnyObjectByType<GameManager>();
         Assign(gameManager, "presentation", presentation);
         Assign(gameManager, "ideController", controller);

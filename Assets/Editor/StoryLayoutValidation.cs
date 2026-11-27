@@ -95,6 +95,7 @@ public static class StoryLayoutValidation
             var input = all.Single(t => t.name == "CodeInput").GetComponent<TMP_InputField>();
             var execute = all.Single(t => t.name == "ExecuteButton").GetComponent<Button>();
             var next = all.Single(t => t.name == "NextPhaseButton").GetComponent<Button>();
+            var hint = all.Single(t => t.name == "HintButton").GetComponent<Button>();
             var log = all.Single(t => t.name == "LogText").GetComponent<TMP_Text>();
             var ending = all.Single(t => t.name == "EndingPanel").gameObject;
             var endingTitle = all.Single(t => t.name == "EndingTitle").GetComponent<TMP_Text>();
@@ -151,7 +152,7 @@ public static class StoryLayoutValidation
             RenderPreviewSet("first-words");
             if (!log.text.Contains("Olá, mundo!") || !next.gameObject.activeSelf) throw new Exception("Phase 1 output/progression failed");
             string savedCode=input.text;
-            all.Single(t=>t.name=="HintButton").GetComponent<Button>().onClick.Invoke();
+            hint.onClick.Invoke();
             if(!log.text.Contains("DICA") || input.text!=savedCode)throw new Exception("Hint changed code or did not show");
             await Run("print(\"<b>texto</b>\")");
             if (!log.text.Contains("<b>texto</b>")) throw new Exception("Literal Python markup was changed");
@@ -197,11 +198,71 @@ public static class StoryLayoutValidation
             if (ending.activeSelf) throw new Exception("Dismiss ending failed");
             await Task.Delay(200);
             RenderPreviewSet("phase-two");
+            if (!next.gameObject.activeSelf || !next.interactable)
+                throw new Exception("Phase 2 completion did not unlock phase 3");
+            next.onClick.Invoke();
+            if (phase.FaseAtual != 3 || phase.TemProximaFase || next.gameObject.activeSelf
+                || input.text.Length != 0 || bubble.activeSelf || ending.activeSelf)
+                throw new Exception("Phase 3 did not start with a fresh editor and story");
+
+            var chapter = all.Single(t => t.name == "Chapter").GetComponent<TMP_Text>();
+            var progress = all.Single(t => t.name == "Progress").GetComponent<TMP_Text>();
+            var objective = all.Single(t => t.name == "ObjectiveText").GetComponent<TMP_Text>();
+            if (!chapter.text.Contains("CALCULAR") || progress.text != "3 / 3"
+                || objective.text.IndexOf("piquenique", StringComparison.OrdinalIgnoreCase) < 0)
+                throw new Exception("Phase 3 chapter, progress or objective did not update");
+            if (all.Single(t => t.name == "StoryIllustration").GetComponent<Image>().sprite.name != "picnic-apples")
+                throw new Exception("Phase 3 picnic artwork not assigned");
+            hint.onClick.Invoke();
+            if (!log.text.Contains("DICA") || !log.text.Contains("grupos") || input.text.Length != 0)
+                throw new Exception("Phase 3 hint did not explain the challenge or changed the editor");
+
+            const string learningExample = "soma = 9 + 6\ndiferenca = soma - 3\n"
+                + "divisao = diferenca / 4\nproduto = divisao * 4\nprint(soma, diferenca, divisao, produto)";
+            learn.onClick.Invoke();
+            if (!learning.activeSelf || learningTitle.text != "Aprendendo a calcular")
+                throw new Exception("Phase 3 learning content did not open");
+            useExample.onClick.Invoke();
+            if (learning.activeSelf || input.text != learningExample)
+                throw new Exception("Phase 3 arithmetic example did not reach the editor");
+
+            const string calculations = "juntas = 8 + 4\nrestantes = juntas - 2\ngrupos = 2\n"
+                + "por_grupo = restantes / grupos\nreunidas = por_grupo * grupos";
+            const string showResults = "\nprint(juntas, restantes, por_grupo, reunidas)";
+            await Run(calculations);
+            if (ending.activeSelf || bubble.activeSelf || next.gameObject.activeSelf)
+                throw new Exception("Phase 3 completed without stdout");
+            await Run("juntas = 12\nrestantes = 10\ngrupos = 2\npor_grupo = 5\nreunidas = 10" + showResults);
+            if (ending.activeSelf || next.gameObject.activeSelf
+                || log.text.IndexOf("operador", StringComparison.OrdinalIgnoreCase) < 0)
+                throw new Exception("Phase 3 accepted hard-coded results or gave no operator guidance");
+            await Run(calculations + "\nprint(juntas)");
+            if (ending.activeSelf || next.gameObject.activeSelf
+                || log.text.IndexOf("print", StringComparison.OrdinalIgnoreCase) < 0)
+                throw new Exception("Phase 3 accepted incomplete stdout or gave no print guidance");
+            await Run("print(10 / 0)");
+            if (ending.activeSelf || bubble.activeSelf || next.gameObject.activeSelf
+                || !log.text.Contains("dividir um numero por zero"))
+                throw new Exception("Division by zero did not give friendly feedback");
+
+            await Run(calculations + showResults);
+            if (!ending.activeSelf || endingTitle.text != "Piquenique pronto!" || next.gameObject.activeSelf
+                || !bubble.activeSelf || bubbleText.text != "12 10 5.0 10.0")
+                throw new Exception("Phase 3 did not complete with the two-group ending");
+            backToStory.onClick.Invoke();
+            await Run(calculations.Replace("grupos = 2", "grupos = 5")
+                + "\nprint(\"Juntas:\", juntas)\nprint(\"Restantes:\", restantes)"
+                + "\nprint(\"Por grupo:\", por_grupo)\nprint(\"Reunidas:\", reunidas)");
+            if (!ending.activeSelf || endingTitle.text != "Maçãs para cinco grupos" || next.gameObject.activeSelf)
+                throw new Exception("Phase 3 did not complete with the five-group ending and labeled output");
+            backToStory.onClick.Invoke();
+            if (ending.activeSelf) throw new Exception("Dismiss phase 3 ending failed");
             all.Single(t=>t.name=="ClearButton").GetComponent<Button>().onClick.Invoke();
             if(input.text.Length!=0)throw new Exception("Clear did not clear the code");
-            report = "PASS: phase 1 print-only restriction; starter without print; no bubble on empty output/errors in either phase; separate narration and speech; phase 2 approved artwork and print bubble (with/without quantity); 30-line gutter; clear and hint; live Python UTF-8; execute lock/unlock; phase transition and editor reset; learning panel and examples in both phases; phase 2 output and integer validation; ending and dismissal.";
+            report = "PASS: phase 1 print-only restriction; starter without print; no bubble on empty output/errors in either phase; separate narration and speech; phase 2 approved artwork and print bubble (with/without quantity); 30-line gutter; clear and hint; live Python UTF-8; execute lock/unlock; phase transition and editor reset; learning panel and examples for all three phases; phase 2 output and integer validation; phase 3 arithmetic, output validation and two picnic endings; ending dismissal.";
         }
         catch (Exception e) { report = "FAIL: " + e; }
+        Directory.CreateDirectory("Temp/CodeStoryValidation");
         File.WriteAllText("Temp/CodeStoryValidation/play-tests.txt", report);
         Debug.Log(report); EditorApplication.isPlaying = false;
     }

@@ -9,4 +9,6 @@ public class PythonExecutionResult
 
     public bool temQuantidade;
     public int quantidade;
+    public int gruposPiquenique;
+    public string orientacaoPiquenique;
 }

@@ -8,16 +8,27 @@ import unittest
 
 
 WRAPPER = Path(__file__).resolve().parents[1] / "Assets/StreamingAssets/python_wrapper.py"
+CALCULOS = (
+    "juntas = 8 + 4\n"
+    "restantes = juntas - 2\n"
+    "grupos = 2\n"
+    "por_grupo = restantes / grupos\n"
+    "reunidas = por_grupo * grupos\n"
+)
+MOSTRAR_CALCULOS = "print(juntas, restantes, por_grupo, reunidas)"
 
 
 class FirstWordsTests(unittest.TestCase):
-    def run_code(self, code, restricted=True):
+    def run_code(self, code, restricted=True, *, picnic=False):
+        options = ["--apenas-print"] if restricted else []
+        if picnic:
+            options.append("--piquenique")
         with tempfile.TemporaryDirectory() as directory:
             script = Path(directory) / "lesson.py"
             script.write_text(code, encoding="utf-8")
             result = subprocess.run(
                 [sys.executable, "-X", "utf8", str(WRAPPER), str(script)]
-                + (["--apenas-print"] if restricted else []),
+                + options,
                 capture_output=True, text=True, encoding="utf-8", timeout=5,
             )
         if result.returncode:
@@ -52,6 +63,51 @@ class FirstWordsTests(unittest.TestCase):
         self.assertEqual(result["saida"], "3\n")
         self.assertTrue(result["temQuantidade"])
         self.assertEqual(result["quantidade"], 3)
+
+    def test_picnic_accepts_both_group_sizes(self):
+        for groups, output in [(2, "12 10 5.0 10.0\n"), (5, "12 10 2.0 10.0\n")]:
+            with self.subTest(groups=groups):
+                code = CALCULOS.replace("grupos = 2", f"grupos = {groups}") + MOSTRAR_CALCULOS
+                result = self.run_code(code, restricted=False, picnic=True)
+                self.assertEqual(result["saida"], output)
+                self.assertEqual(result["gruposPiquenique"], groups)
+                self.assertEqual(result["orientacaoPiquenique"], "")
+
+    def test_picnic_accepts_labeled_results_on_separate_lines(self):
+        code = CALCULOS + (
+            'print("Cestas:", juntas)\n'
+            'print("Restaram:", restantes)\n'
+            'print(f"Por grupo: {por_grupo:g}")\n'
+            'print("Total conferido:", reunidas)'
+        )
+        result = self.run_code(code, restricted=False, picnic=True)
+        self.assertEqual(result["gruposPiquenique"], 2)
+
+    def test_picnic_requires_arithmetic_and_correct_values(self):
+        for before, after, guidance in [
+            ("8 + 4", "12", "operador +"),
+            ("8 + 4", "8 + 4\njuntas = 12", "operador +"),
+            ("juntas - 2", "juntas - 1", "cálculo de restantes"),
+            ("restantes / grupos", "restantes // grupos", "operador /"),
+            ("por_grupo * grupos", "10", "operador *"),
+            ("grupos = 2", "grupos = 4", "Escolha 2 ou 5"),
+        ]:
+            with self.subTest(replacement=after):
+                code = CALCULOS.replace(before, after) + MOSTRAR_CALCULOS
+                result = self.run_code(code, restricted=False, picnic=True)
+                self.assertEqual(result["gruposPiquenique"], 0)
+                self.assertIn(guidance, result["orientacaoPiquenique"])
+
+    def test_picnic_requires_output_for_all_results(self):
+        for output in ["", "print(120, restantes, por_grupo, reunidas)", "print(juntas, restantes, por_grupo)"]:
+            with self.subTest(output=output):
+                result = self.run_code(CALCULOS + output, restricted=False, picnic=True)
+                self.assertEqual(result["gruposPiquenique"], 0)
+                self.assertIn("print()", result["orientacaoPiquenique"])
+
+    def test_picnic_preserves_division_by_zero_error(self):
+        code = CALCULOS.replace("grupos = 2", "grupos = 0") + MOSTRAR_CALCULOS
+        self.assertIn("ZeroDivisionError", self.run_code(code, restricted=False, picnic=True))
 
 
 if __name__ == "__main__":

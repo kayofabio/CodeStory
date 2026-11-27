@@ -1,5 +1,12 @@
 internal static class PhaseCatalog
 {
+    private const string CalculationExample =
+        "soma = 9 + 6\n" +
+        "diferenca = soma - 3\n" +
+        "divisao = diferenca / 4\n" +
+        "produto = divisao * 4\n" +
+        "print(soma, diferenca, divisao, produto)";
+
     private static readonly PhaseDefinition[] phases =
     {
         new PhaseDefinition(
@@ -47,6 +54,36 @@ internal static class PhaseCatalog
                 "se quiser armazenar um inteiro.</i>",
             exampleCode: "quantidade = 3\nprint(quantidade)",
             objectiveExample: "quantidade = 3; <color=#7943CA>print</color>(quantidade)",
+            printOnly: false),
+        new PhaseDefinition(
+            chapter: "CAPITULO 03 :  APRENDENDO A CALCULAR",
+            intro: "O piquenique vai começar! Lia quer dividir as maçãs entre os grupos.",
+            objective: "Fase 3 — Aprendendo a calcular\n" +
+                "Ajude Lia a organizar as maçãs do piquenique.\n" +
+                "1. Some as 8 maçãs de uma cesta com as 4 da outra e guarde em juntas.\n" +
+                "2. Separe 2 maçãs de juntas e guarde o que sobrou em restantes.\n" +
+                "3. Escolha grupos = 2 ou grupos = 5. Divida restantes pelo número de grupos e guarde em por_grupo.\n" +
+                "4. Multiplique por_grupo pelo número de grupos para conferir o total em reunidas.\n" +
+                "Use print() para mostrar juntas, restantes, por_grupo e reunidas.",
+            introLog: "> Fase 3 iniciada. Use +, -, * e / para organizar as maçãs.\nRole o objetivo para ver todas as etapas.",
+            hint: "> DICA\nComece somando as maçãs em juntas. Reaproveite esse valor na subtração. " +
+                "Use a mesma variável grupos para dividir as maçãs e conferir o total pela multiplicação.",
+            learningTitle: "Aprendendo a calcular",
+            learningContent:
+                "<b>Os quatro operadores</b>\n" +
+                "+ soma, - subtrai, * multiplica e / divide.\n\n" +
+                "<b>Como usar?</b>\n" +
+                "Guarde o resultado de cada cálculo em uma variável. Você pode usar o valor dessa variável no próximo cálculo.\n\n" +
+                "<b>Exemplo:</b>\n" +
+                "<color=#50378B>" + CalculationExample + "</color>\n\n" +
+                "<b>Resultado:</b>\n15 12 3.0 12.0\n\n" +
+                "O operador / devolve um número com casas decimais, como 3.0.\n\n" +
+                "<b>A escolha da Lia</b>\n" +
+                "O exemplo usa números diferentes. No desafio, siga os valores e os nomes do objetivo. " +
+                "Você decide se as maçãs vão para 2 ou 5 grupos. " +
+                "Use a mesma quantidade de grupos para repartir as maçãs e conferir o total.",
+            exampleCode: CalculationExample,
+            objectiveExample: "Exemplo: soma = 9 <color=#7943CA>+</color> 6",
             printOnly: false),
     };
 

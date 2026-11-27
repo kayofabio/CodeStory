@@ -3214,8 +3214,10 @@ MonoBehaviour:
   illustration: {fileID: 378811688}
   nursery: {fileID: 21300000, guid: 602197a350960104fbd6eb51770c84b6, type: 3}
   childhood: {fileID: 21300000, guid: 64635b089e18c774cb0bf5136ac6c191, type: 3}
+  picnic: {fileID: 21300000, guid: 48d7d76a40da48b29b0be03e23ce0a63, type: 3}
   babyColor: {r: 1, g: 0.86, b: 0.77, a: 1}
   childhoodColor: {r: 0.79, g: 0.91, b: 0.85, a: 1}
+  picnicColor: {r: 0.98, g: 0.92, b: 0.74, a: 1}
 --- !u!1 &644419801
 GameObject:
   m_ObjectHideFlags: 0
@@ -5771,7 +5773,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_text: 1 / 2
+  m_text: 1 / 3
   m_isRightToLeft: 0
   m_fontAsset: {fileID: 11400000, guid: 510063759e4be4142ab2f1ad5f434837, type: 2}
   m_sharedMaterial: {fileID: 2023946808084198233, guid: 510063759e4be4142ab2f1ad5f434837, type: 2}
