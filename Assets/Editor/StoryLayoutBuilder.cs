@@ -36,7 +36,7 @@ public static class StoryLayoutBuilder
         root = scene.GetRootGameObjects().Single(g => g.name == "Canvas").transform.Find("MainPanel");
         pixelFont = ImportFont("PressStart2P"); codeFont = ImportFont("IBMPlexMonoMedium"); font = ImportFont("VT323");
         // Remove only the decorative objects authored by earlier versions of this tool.
-        string[] legacy = { "FrameShine", "CornerFalseFalse", "CornerFalseTrue", "CornerTrueFalse", "CornerTrueTrue", "ToolbarSpace", "ToolbarCloud", "ToolbarStar", "HeaderCloud", "HeaderStar", "FooterStar", "ToolbarToys", "ToolbarCloudArt" };
+        string[] legacy = { "FrameShine", "CornerFalseFalse", "CornerFalseTrue", "CornerTrueFalse", "CornerTrueTrue", "ToolbarSpace", "ToolbarCloud", "ToolbarStar", "HeaderCloud", "HeaderStar", "FooterStar", "ToolbarToys", "ToolbarCloudArt", "CloudRight" };
         foreach (var t in root.GetComponentsInChildren<Transform>(true).Reverse())
             if (legacy.Contains(t.name) || (t.parent != null && t.parent.name == "Masthead" && t.name.StartsWith("Star"))) UnityEngine.Object.DestroyImmediate(t.gameObject);
         var scaler = root.GetComponentInParent<CanvasScaler>();
@@ -54,11 +54,16 @@ public static class StoryLayoutBuilder
         Place(masthead, root, 0, 1, 1, 1, 0, -55, 0, 0); Paint(masthead, Cream, false);
         Icon("BrandStar", masthead, PixelIcon.Kind.Star, .15f, .5f, -35, -19, 3, 19);
         var brand=Label("Brand", masthead, "CodeStory", 28, FontStyles.Normal, .15f, 0, .33f, 1, 18, 0, 0, 0); brand.font=pixelFont;
-        var chapter = Label("Chapter", masthead, "CAPITULO 01 : PRIMEIRAS PALAVRAS", 28, FontStyles.Bold, .34f, 0, .87f, 1, 14, 0, -10, 0);
+        var chapter = Label("Chapter", masthead, "CAPITULO 01 : PRIMEIRAS PALAVRAS", 28, FontStyles.Bold, .34f, 0, 1, 1, 14, 0, -306, 0);
         Plain("BrandDivider", masthead, Hex("AAA4C9"), .33f, .2f, .33f, .8f, 0, 0, 2, 0);
         Plain("HeaderRule", masthead, Ink, 0, 0, 1, 0, 0, 0, 0, 3);
         Icon("CloudLeft",masthead,PixelIcon.Kind.Cloud,0,0,0,3,100,49);
-        Icon("CloudRight",masthead,PixelIcon.Kind.Cloud,1,0,-105,3,-5,49);
+        var settings = NewButton("SettingsButton", masthead, "Configurações", PixelIcon.Kind.Gear, 1, 1);
+        Place(settings.transform, masthead, 1, 0, 1, 1, -288, 8, -20, -7);
+        var settingsLabel = settings.GetComponentInChildren<TMP_Text>(true);
+        settingsLabel.fontSize = 21;
+        settingsLabel.color = Hex("686383");
+        settings.interactable = false;
         var input = Find("CodeInput").GetComponent<TMP_InputField>();
         Place(input.transform, ide, 0, 0, 1, 1, 10, 105, -10, -55);
         Paint(input.transform, Hex("FFFDF5")); input.GetComponent<PixelFrame>().style=PixelFrame.Style.Paper;

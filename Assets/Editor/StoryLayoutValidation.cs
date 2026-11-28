@@ -109,6 +109,14 @@ public static class StoryLayoutValidation
             if(bubble.activeSelf)throw new Exception("Bubble visible before first output");
             var learning = all.Single(t => t.name == "LearningOverlay").gameObject;
             var learn = all.Single(t => t.name == "LearnButton").GetComponent<Button>();
+            var settings = all.Single(t => t.name == "SettingsButton").GetComponent<Button>();
+            void CheckSharedButtons()
+            {
+                if (!learn.isActiveAndEnabled || !learn.IsInteractable() || !settings.isActiveAndEnabled)
+                    throw new Exception($"Shared buttons are unavailable in phase {phase.FaseAtual}");
+            }
+
+            CheckSharedButtons();
             var closeLearning = all.Single(t => t.name == "CloseLearningButton").GetComponent<Button>();
             var useExample = all.Single(t => t.name == "UseExampleButton").GetComponent<Button>();
             var learningTitle = all.Single(t => t.name == "LearningTitle").GetComponent<TMP_Text>();
@@ -164,6 +172,7 @@ public static class StoryLayoutValidation
             if(bubble.activeSelf)throw new Exception("Baby bubble leaked into phase 2");
             if (phase.FaseAtual != 2 || next.gameObject.activeSelf)
                 throw new Exception("Phase transition did not reach phase 2 or left Next unlocked");
+            CheckSharedButtons();
             if (input.text.Length != 0) throw new Exception("Editor did not clear after advancing");
             if(all.Single(t=>t.name=="StoryIllustration").GetComponent<Image>().sprite.name!="childhood-apples-approved")
                 throw new Exception("Phase 2 artwork not assigned");
@@ -204,6 +213,7 @@ public static class StoryLayoutValidation
             if (phase.FaseAtual != 3 || phase.TemProximaFase || next.gameObject.activeSelf
                 || input.text.Length != 0 || bubble.activeSelf || ending.activeSelf)
                 throw new Exception("Phase 3 did not start with a fresh editor and story");
+            CheckSharedButtons();
 
             var chapter = all.Single(t => t.name == "Chapter").GetComponent<TMP_Text>();
             var progress = all.Single(t => t.name == "Progress").GetComponent<TMP_Text>();
