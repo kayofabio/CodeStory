@@ -36,7 +36,7 @@ public static class StoryLayoutBuilder
         root = scene.GetRootGameObjects().Single(g => g.name == "Canvas").transform.Find("MainPanel");
         pixelFont = ImportFont("PressStart2P"); codeFont = ImportFont("IBMPlexMonoMedium"); font = ImportFont("VT323");
         // Remove only the decorative objects authored by earlier versions of this tool.
-        string[] legacy = { "FrameShine", "CornerFalseFalse", "CornerFalseTrue", "CornerTrueFalse", "CornerTrueTrue", "ToolbarSpace", "ToolbarCloud", "ToolbarStar", "HeaderCloud", "HeaderStar", "FooterStar", "ToolbarToys", "ToolbarCloudArt", "CloudRight" };
+        string[] legacy = { "FrameShine", "CornerFalseFalse", "CornerFalseTrue", "CornerTrueFalse", "CornerTrueTrue", "ToolbarSpace", "ToolbarCloud", "ToolbarStar", "HeaderCloud", "HeaderStar", "FooterStar", "ToolbarToys", "ToolbarCloudArt", "CloudRight", "FooterCloudLeft", "ProgressStar" };
         foreach (var t in root.GetComponentsInChildren<Transform>(true).Reverse())
             if (legacy.Contains(t.name) || (t.parent != null && t.parent.name == "Masthead" && t.name.StartsWith("Star"))) UnityEngine.Object.DestroyImmediate(t.gameObject);
         var scaler = root.GetComponentInParent<CanvasScaler>();
@@ -153,11 +153,14 @@ public static class StoryLayoutBuilder
         var exampleBox=Plain("ExampleBox",objective,Hex("FFF0D6"),0,0,1,0,94,16,-20,52);
         var example=Label("Example",exampleBox,"Experimente: <color=#7943CA>print</color>(<color=#B04337>\"Ola, mundo!\"</color>)",18,FontStyles.Normal,0,0,1,1,10,2,-10,-2);
         example.richText=true;
-        var progress = Label("Progress", story, $"1 / {phaseManager.TotalFases}", 24, FontStyles.Normal, .33f, 0, .5f, 0, 0, 18, 0, 50);
-        Icon("FooterCloudLeft",story,PixelIcon.Kind.Cloud,0,0,26,15,90,46);
-        Icon("ProgressStar",story,PixelIcon.Kind.Star,.53f,0,0,19,30,49);
+        var progress = Label("Progress", story, $"1 / {phaseManager.TotalFases}", 22, FontStyles.Normal, 0, 0, .20f, 0, 12, 16, -8, 53);
+        progress.alignment = TextAlignmentOptions.Center;
+        var previous = NewButton("PreviousPhaseButton", story, "Fase anterior", null, .20f, .60f);
+        Place(previous.transform, story, .20f, 0, .60f, 0, 0, 16, -7, 53);
+        previous.GetComponentInChildren<TMP_Text>(true).fontSize = 18;
+        previous.interactable = false;
         var next = Find("NextPhaseButton").GetComponent<Button>();
-        Place(next.transform, story, .61f, 0, 1, 0, 0, 16, -18, 53);
+        Place(next.transform, story, .60f, 0, 1, 0, 7, 16, -18, 53);
         StyleButton(next, Mint, "Proxima fase"); next.GetComponentInChildren<TMP_Text>(true).fontSize=18;next.gameObject.SetActive(false);
         var ending = Find("EndingPanel");
         Place(ending, story, 0, .29f, 1, .74f, 18, 8, -18, -8); Paint(ending, Cream);
@@ -181,6 +184,7 @@ public static class StoryLayoutBuilder
         var gameManager = UnityEngine.Object.FindAnyObjectByType<GameManager>();
         Assign(gameManager, "presentation", presentation);
         Assign(gameManager, "ideController", controller);
+        Assign(gameManager, "previousPhaseButton", previous);
         EditorSceneManager.MarkSceneDirty(scene); EditorSceneManager.SaveScene(scene);
         Debug.Log("CodeStory: layout atualizado e salvo em MVP.");
     }
@@ -265,11 +269,13 @@ public static class StoryLayoutBuilder
         Icon("ActionIcon",button.transform,kind,0,.5f,18,-16,50,16);
         var text=button.GetComponentInChildren<TMP_Text>(true);Place(text.transform,button.transform,0,0,1,1,57,4,-10,-4);
     }
-    static Button NewButton(string name,Transform parent,string title,PixelIcon.Kind kind,float left,float right)
+    static Button NewButton(string name,Transform parent,string title,PixelIcon.Kind? kind,float left,float right)
     {
         var button=GetOrCreate(name,parent,typeof(Image),typeof(Button)).GetComponent<Button>();
         if(button.GetComponentInChildren<TMP_Text>(true)==null)Label("Label",button.transform,title,22,FontStyles.Normal,0,0,1,1,0,0,0,0);
-        Place(button.transform,parent,left,0,right,0,0,24,0,84);StyleButton(button,Hex("F2EEFC"),title);ButtonIcon(button,kind);return button;
+        Place(button.transform,parent,left,0,right,0,0,24,0,84);StyleButton(button,Hex("F2EEFC"),title);
+        if (kind.HasValue) ButtonIcon(button, kind.Value);
+        return button;
     }
     static void TextStyle(TMP_Text t, float size)
     {

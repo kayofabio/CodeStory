@@ -9,20 +9,25 @@ public class GameManager : MonoBehaviour
     [SerializeField] private EndingController endingController;
     [SerializeField] private TMPro.TMP_Text objectiveText;
     [SerializeField] private UnityEngine.UI.Button nextPhaseButton;
+    [SerializeField] private UnityEngine.UI.Button previousPhaseButton;
     [SerializeField] private StoryPresentation presentation;
     [SerializeField] private IDEController ideController;
     public event System.Action<bool> ExecutionStateChanged;
     private bool executing;
+    private int maiorFaseLiberada;
     private PythonRunner pythonRunner;
 
     private PhaseEvaluator phaseEvaluator;
+    private bool PodeAvancar => phaseManager.TemProximaFase && phaseManager.FaseAtual < maiorFaseLiberada;
 
     private void Start()
     {
         pythonRunner = new PythonRunner();
         phaseEvaluator = new PhaseEvaluator();
-        nextPhaseButton.gameObject.SetActive(false);
+        maiorFaseLiberada = phaseManager.FaseAtual;
         nextPhaseButton.onClick.AddListener(AvancarParaProximaFase);
+        if (previousPhaseButton != null)
+            previousPhaseButton.onClick.AddListener(VoltarParaFaseAnterior);
         ApresentarFaseAtual();
     }
 
@@ -44,7 +49,7 @@ public class GameManager : MonoBehaviour
             endingController.OcultarFinal();
             if (primeirasPalavras) sceneController.MostrarFala(fase.Intro);
             else sceneController.OcultarBalao();
-            nextPhaseButton.interactable = false;
+            AtualizarBotoesDeFase();
             ExecutionStateChanged?.Invoke(true);
             logController.MostrarMensagem(
                 "> Executando codigo Python..."
@@ -103,7 +108,7 @@ public class GameManager : MonoBehaviour
 
             if (avaliacao.Concluida && phaseManager.TemProximaFase)
             {
-                nextPhaseButton.gameObject.SetActive(true);
+                maiorFaseLiberada = Mathf.Max(maiorFaseLiberada, numeroFase + 1);
             }
 
             string mensagemLog =
@@ -130,7 +135,7 @@ public class GameManager : MonoBehaviour
             executing = false;
             if (this != null)
             {
-                nextPhaseButton.interactable = true;
+                AtualizarBotoesDeFase();
                 ExecutionStateChanged?.Invoke(false);
             }
         }
@@ -138,22 +143,29 @@ public class GameManager : MonoBehaviour
 
     private void AvancarParaProximaFase()
     {
-        if (executing || !nextPhaseButton.gameObject.activeSelf) return;
+        if (executing || !PodeAvancar || !phaseManager.AvancarFase()) return;
+        TrocarFase();
+    }
 
-        if (!phaseManager.AvancarFase())
-        {
-            logController.MostrarMensagem(
-                "> Voce chegou a ultima fase disponivel."
-            );
+    private void VoltarParaFaseAnterior()
+    {
+        if (executing || !phaseManager.VoltarFase()) return;
+        TrocarFase();
+    }
 
-            nextPhaseButton.gameObject.SetActive(false);
-            return;
-        }
-
+    private void TrocarFase()
+    {
         if (ideController != null) ideController.LimparCodigo();
         endingController.OcultarFinal();
-        nextPhaseButton.gameObject.SetActive(false);
         ApresentarFaseAtual();
+    }
+
+    private void AtualizarBotoesDeFase()
+    {
+        nextPhaseButton.gameObject.SetActive(PodeAvancar);
+        nextPhaseButton.interactable = !executing;
+        if (previousPhaseButton != null)
+            previousPhaseButton.interactable = phaseManager.TemFaseAnterior && !executing;
     }
 
     private void ApresentarFaseAtual()
@@ -166,6 +178,7 @@ public class GameManager : MonoBehaviour
         sceneController.MostrarFala(fase.Intro);
         objectiveText.text = fase.Objective;
         logController.MostrarMensagem(fase.IntroLog);
+        AtualizarBotoesDeFase();
     }
 
 }

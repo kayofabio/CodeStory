@@ -95,6 +95,7 @@ public static class StoryLayoutValidation
             var input = all.Single(t => t.name == "CodeInput").GetComponent<TMP_InputField>();
             var execute = all.Single(t => t.name == "ExecuteButton").GetComponent<Button>();
             var next = all.Single(t => t.name == "NextPhaseButton").GetComponent<Button>();
+            var previous = all.Single(t => t.name == "PreviousPhaseButton").GetComponent<Button>();
             var hint = all.Single(t => t.name == "HintButton").GetComponent<Button>();
             var log = all.Single(t => t.name == "LogText").GetComponent<TMP_Text>();
             var ending = all.Single(t => t.name == "EndingPanel").gameObject;
@@ -102,6 +103,9 @@ public static class StoryLayoutValidation
             var backToStory = all.Single(t => t.name == "BackToStory").GetComponent<Button>();
             if (phase.FaseAtual != 1 || phase.TotalFases < 2 || !phase.TemProximaFase)
                 throw new Exception("Unexpected playable phases at startup");
+            previous.onClick.Invoke();
+            if (!previous.isActiveAndEnabled || previous.interactable || phase.FaseAtual != 1)
+                throw new Exception("The previous button must be visible and disabled in the first phase");
             var bubble=all.Single(t=>t.name=="BabySpeechBubble").gameObject;
             var bubbleText=all.Single(t=>t.name=="BabySpeechText").GetComponent<TMP_Text>();
             var narrator=all.Single(t=>t.name=="SpeechText").GetComponent<TMP_Text>();
@@ -142,10 +146,16 @@ public static class StoryLayoutValidation
                 manager.ExecutionStateChanged += Changed;
                 try
                 {
+                    int startingPhase = phase.FaseAtual;
                     input.text = code; execute.onClick.Invoke();
                     if (execute.interactable) throw new Exception("Execute button did not lock");
+                    previous.onClick.Invoke();
+                    if (previous.interactable || phase.FaseAtual != startingPhase)
+                        throw new Exception("The previous button allowed navigation during Python execution");
                     if (await Task.WhenAny(done.Task, Task.Delay(15000)) != done.Task) throw new TimeoutException("Python did not complete");
                     if (!execute.interactable) throw new Exception("Execute button did not unlock");
+                    if (previous.interactable != phase.TemFaseAnterior)
+                        throw new Exception("The previous button did not refresh after Python execution");
                 }
                 finally { manager.ExecutionStateChanged -= Changed; }
             }
@@ -172,8 +182,17 @@ public static class StoryLayoutValidation
             if(bubble.activeSelf)throw new Exception("Baby bubble leaked into phase 2");
             if (phase.FaseAtual != 2 || next.gameObject.activeSelf)
                 throw new Exception("Phase transition did not reach phase 2 or left Next unlocked");
+            if (!previous.IsInteractable())
+                throw new Exception("The previous button is unavailable in phase 2");
             CheckSharedButtons();
             if (input.text.Length != 0) throw new Exception("Editor did not clear after advancing");
+            input.text = "# rascunho da fase 2";
+            previous.onClick.Invoke();
+            if (phase.FaseAtual != 1 || previous.interactable || !next.gameObject.activeSelf || input.text.Length != 0)
+                throw new Exception("Returning to phase 1 did not preserve access to phase 2 and reset the editor");
+            next.onClick.Invoke();
+            if (phase.FaseAtual != 2 || !previous.IsInteractable() || next.gameObject.activeSelf)
+                throw new Exception("Revisiting phase 2 skipped its challenge or did not refresh navigation");
             if(all.Single(t=>t.name=="StoryIllustration").GetComponent<Image>().sprite.name!="childhood-apples-approved")
                 throw new Exception("Phase 2 artwork not assigned");
             await Run("print(\"Ola!\")");
@@ -267,9 +286,16 @@ public static class StoryLayoutValidation
                 throw new Exception("Phase 3 did not complete with the five-group ending and labeled output");
             backToStory.onClick.Invoke();
             if (ending.activeSelf) throw new Exception("Dismiss phase 3 ending failed");
+            previous.onClick.Invoke();
+            if (phase.FaseAtual != 2 || progress.text != "2 / 3" || !next.gameObject.activeSelf
+                || !previous.IsInteractable() || bubble.activeSelf || input.text.Length != 0)
+                throw new Exception("Returning from phase 3 did not restore phase 2 and its unlocked next phase");
+            next.onClick.Invoke();
+            if (phase.FaseAtual != 3 || progress.text != "3 / 3" || next.gameObject.activeSelf)
+                throw new Exception("The already unlocked phase 3 could not be revisited");
             all.Single(t=>t.name=="ClearButton").GetComponent<Button>().onClick.Invoke();
             if(input.text.Length!=0)throw new Exception("Clear did not clear the code");
-            report = "PASS: phase 1 print-only restriction; starter without print; no bubble on empty output/errors in either phase; separate narration and speech; phase 2 approved artwork and print bubble (with/without quantity); 30-line gutter; clear and hint; live Python UTF-8; execute lock/unlock; phase transition and editor reset; learning panel and examples for all three phases; phase 2 output and integer validation; phase 3 arithmetic, output validation and two picnic endings; ending dismissal.";
+            report = "PASS: phase 1 print-only restriction; starter without print; no bubble on empty output/errors in either phase; separate narration and speech; phase 2 approved artwork and print bubble (with/without quantity); 30-line gutter; clear and hint; live Python UTF-8; execute lock/unlock; bidirectional phase navigation and editor reset; learning panel and examples for all three phases; phase 2 output and integer validation; phase 3 arithmetic, output validation and two picnic endings; ending dismissal.";
         }
         catch (Exception e) { report = "FAIL: " + e; }
         Directory.CreateDirectory("Temp/CodeStoryValidation");

@@ -8,6 +8,7 @@ public class PhaseManager : MonoBehaviour
     public int FaseAtual => faseAtual;
     public int TotalFases => PhaseCatalog.Count;
     public bool TemProximaFase => faseAtual < TotalFases;
+    public bool TemFaseAnterior => faseAtual > 1;
 
     public bool AvancarFase()
     {
@@ -17,6 +18,17 @@ public class PhaseManager : MonoBehaviour
         }
 
         faseAtual++;
+        return true;
+    }
+
+    public bool VoltarFase()
+    {
+        if (!TemFaseAnterior)
+        {
+            return false;
+        }
+
+        faseAtual--;
         return true;
     }
 
