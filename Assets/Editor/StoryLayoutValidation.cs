@@ -124,11 +124,23 @@ public static class StoryLayoutValidation
             var closeLearning = all.Single(t => t.name == "CloseLearningButton").GetComponent<Button>();
             var useExample = all.Single(t => t.name == "UseExampleButton").GetComponent<Button>();
             var learningTitle = all.Single(t => t.name == "LearningTitle").GetComponent<TMP_Text>();
+            var learningPhase = all.Single(t => t.name == "LearningPhase").GetComponent<TMP_Text>();
+            var learningContent = all.Single(t => t.name == "LearningContent").GetComponent<TMP_Text>();
+            var learningExampleText = all.Single(t => t.name == "LearningExample").GetComponent<TMP_Text>();
+            var learningOutput = all.Single(t => t.name == "LearningOutput").GetComponent<TMP_Text>();
+            void CheckLesson(string title, string result)
+            {
+                if (!learning.activeSelf || learningTitle.text != title
+                    || learningPhase.text != $"FASE {phase.FaseAtual} / {phase.TotalFases}"
+                    || !learningContent.text.Contains("Como usar")
+                    || !learningExampleText.text.Contains("print") || learningOutput.text != result)
+                    throw new Exception($"The lesson did not update for phase {phase.FaseAtual}");
+            }
+
             if (learning.activeSelf) throw new Exception("Learning panel visible on startup");
             string starter = input.text;
             learn.onClick.Invoke();
-            if (!learning.activeSelf || !learningTitle.text.Contains("print()"))
-                throw new Exception("Phase 1 learning content did not open");
+            CheckLesson("Aprendendo o print()", "Olá!");
             closeLearning.onClick.Invoke();
             if (learning.activeSelf || input.text != starter)
                 throw new Exception("Closing the learning panel affected the editor");
@@ -213,8 +225,7 @@ public static class StoryLayoutValidation
                 throw new Exception("Zero quantity with nonnumeric output did not complete phase 2");
             backToStory.onClick.Invoke();
             learn.onClick.Invoke();
-            if (!learning.activeSelf || !learningTitle.text.Contains("inteiros"))
-                throw new Exception("Phase 2 learning content did not open");
+            CheckLesson("Aprendendo números inteiros", "3");
             useExample.onClick.Invoke();
             if (learning.activeSelf || input.text != "quantidade = 3\nprint(quantidade)")
                 throw new Exception("Phase 2 example did not reach the editor");
@@ -249,8 +260,7 @@ public static class StoryLayoutValidation
             const string learningExample = "soma = 9 + 6\ndiferenca = soma - 3\n"
                 + "divisao = diferenca / 4\nproduto = divisao * 4\nprint(soma, diferenca, divisao, produto)";
             learn.onClick.Invoke();
-            if (!learning.activeSelf || learningTitle.text != "Aprendendo a calcular")
-                throw new Exception("Phase 3 learning content did not open");
+            CheckLesson("Aprendendo a calcular", "15 12 3.0 12.0");
             useExample.onClick.Invoke();
             if (learning.activeSelf || input.text != learningExample)
                 throw new Exception("Phase 3 arithmetic example did not reach the editor");

@@ -199,22 +199,63 @@ public static class StoryLayoutBuilder
         overlay.SetAsLastSibling();
 
         var panel = Box("LearningPanel", overlay, Cream);
-        Place(panel, overlay, .16f, .12f, .84f, .88f, 0, 0, 0, 0);
-        var title = Label("LearningTitle", panel, "", 38, FontStyles.Bold, 0, 1, 1, 1, 32, -88, -32, -20);
-        var content = panel.Find("LearningScroll/LearningContent")?.GetComponent<TMP_Text>()
-            ?? Label("LearningContent", panel, "", 25, FontStyles.Normal, 0, 0, 1, 1, 0, 0, 0, 0);
-        ScrollText(panel, content, "LearningScroll", 32, 105, -32, -92, 25);
-        content.richText = true;
+        Place(panel, overlay, .10f, .10f, .90f, .90f, 0, 0, 0, 0);
+        var header = Box("LearningHeader", panel, Lavender);
+        Place(header, panel, 0, 1, 1, 1, 12, -82, -12, -12);
+        header.GetComponent<PixelFrame>().style = PixelFrame.Style.Header;
+        Icon("LessonIcon", header, PixelIcon.Kind.Book, 0, .5f, 21, -21, 63, 21);
+        var title = panel.Find("LearningTitle")?.GetComponent<TMP_Text>()
+            ?? Label("LearningTitle", header, "", 42, FontStyles.Bold, 0, 0, 1, 1, 82, 0, -190, 0);
+        Place(title.transform, header, 0, 0, 1, 1, 82, 0, -190, 0);
+        title.fontSize = 42;
+        var phase = Label("LearningPhase", header, "", 20, FontStyles.Normal, 1, 0, 1, 1, -186, 0, -24, 0);
+        phase.alignment = TextAlignmentOptions.MidlineRight;
 
-        var useExample = NewButton("UseExampleButton", panel, "Usar exemplo", PixelIcon.Kind.Document, .06f, .47f);
+        var guide = Box("LearningGuide", panel, Hex("F3EAFB"));
+        Place(guide, panel, 0, 0, .48f, 1, 22, 89, -8, -96);
+        Card(guide, Hex("B59BDF"));
+        var oldScroll = panel.Find("LearningScroll");
+        if (oldScroll != null) oldScroll.SetParent(guide, false);
+        var content = guide.Find("LearningScroll/LearningContent")?.GetComponent<TMP_Text>()
+            ?? Label("LearningContent", guide, "", 22, FontStyles.Normal, 0, 0, 1, 1, 0, 0, 0, 0);
+        ScrollText(guide, content, "LearningScroll", 26, 22, -16, -23, 22);
+        content.richText = true;
+        content.lineSpacing = 5;
+
+        var practice = GetOrCreate("LearningPractice", panel).transform;
+        Place(practice, panel, .48f, 0, 1, 1, 8, 89, -22, -96);
+        var examplePanel = Box("LearningExamplePanel", practice, Hex("FFFDF5"));
+        Place(examplePanel, practice, 0, .35f, 1, 1, 0, 8, 0, 0);
+        Header(examplePanel, "EXEMPLO EM PYTHON", "", Lavender, PixelIcon.Kind.Python);
+        var example = Label("LearningExample", examplePanel, "", 21, FontStyles.Normal, 0, 0, 1, 1, 23, 16, -23, -69);
+        example.alignment = TextAlignmentOptions.TopLeft;
+        example.lineSpacing = 5;
+        example.richText = true;
+
+        var outputPanel = Box("LearningOutputPanel", practice, Blue);
+        Place(outputPanel, practice, 0, 0, 1, .35f, 0, 0, 0, -8);
+        Header(outputPanel, "SAÍDA DO EXEMPLO", "", Hex("B9D8F5"), PixelIcon.Kind.Terminal);
+        var output = Label("LearningOutput", outputPanel, "", 22, FontStyles.Normal, 0, 0, 1, 1, 23, 14, -23, -67);
+        output.alignment = TextAlignmentOptions.TopLeft;
+
+        Plain("LearningFooterRule", panel, Hex("CCC3E6"), 0, 0, 1, 0, 22, 78, -22, 81);
+        var useExample = NewButton("UseExampleButton", panel, "Usar exemplo", PixelIcon.Kind.Document, 1, 1);
         StyleButton(useExample, Mint, "Usar exemplo");
         ButtonIcon(useExample, PixelIcon.Kind.Document);
-        var close = NewButton("CloseLearningButton", panel, "Fechar", PixelIcon.Kind.Book, .53f, .94f);
+        Place(useExample.transform, panel, 1, 0, 1, 0, -288, 20, -22, 68);
+        useExample.GetComponentInChildren<TMP_Text>(true).fontSize = 22;
+        var close = NewButton("CloseLearningButton", panel, "Fechar", null, 0, 0);
+        Place(close.transform, panel, 0, 0, 0, 0, 22, 20, 188, 68);
+        close.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnRight = useExample };
+        useExample.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnLeft = close };
 
         var learning = ide.GetComponent<LearningPanelController>() ?? ide.gameObject.AddComponent<LearningPanelController>();
         Assign(learning, "learningPanel", overlay.gameObject);
         Assign(learning, "learningTitle", title);
+        Assign(learning, "learningPhase", phase);
         Assign(learning, "learningContent", content);
+        Assign(learning, "learningExample", example);
+        Assign(learning, "learningOutput", output);
         Assign(learning, "learnButton", learn);
         Assign(learning, "closeButton", close);
         Assign(learning, "useExampleButton", useExample);
@@ -275,6 +316,8 @@ public static class StoryLayoutBuilder
         if(button.GetComponentInChildren<TMP_Text>(true)==null)Label("Label",button.transform,title,22,FontStyles.Normal,0,0,1,1,0,0,0,0);
         Place(button.transform,parent,left,0,right,0,0,24,0,84);StyleButton(button,Hex("F2EEFC"),title);
         if (kind.HasValue) ButtonIcon(button, kind.Value);
+        else if (button.transform.Find("ActionIcon") is Transform icon)
+            UnityEngine.Object.DestroyImmediate(icon.gameObject);
         return button;
     }
     static void TextStyle(TMP_Text t, float size)

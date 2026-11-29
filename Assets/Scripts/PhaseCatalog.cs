@@ -15,19 +15,13 @@ internal static class PhaseCatalog
             objective: "Use print() para fazer o bebe dizer sua primeira palavra.",
             introLog: "> Tudo pronto!\nEscreva sua primeira palavra e clique em Executar.",
             hint: "> DICA\nUse print() e coloque sua mensagem entre aspas.\nExemplo: print(\"Ola, mundo!\")",
-            learningTitle: "Aprendendo o print()",
-            learningContent:
-                "<b>O que é?</b>\n" +
-                "O print() é uma função do Python usada para " +
-                "mostrar informações na saída do programa.\n\n" +
-                "<b>Como usar?</b>\n" +
-                "Escreva print, abra parênteses, coloque o texto " +
-                "entre aspas e feche os parênteses.\n\n" +
-                "<b>Exemplo:</b>\n" +
-                "<color=#50378B>print(\"Olá!\")</color>\n\n" +
-                "<b>Resultado:</b>\nOlá!\n\n" +
-                "<i>Dica: não esqueça as aspas e os parênteses.</i>",
-            exampleCode: "print(\"Olá!\")",
+            lesson: new LessonDefinition(
+                title: "Aprendendo o print()",
+                concept: "A função print() mostra informações na saída de um programa Python.",
+                howToUse: "Escreva print, abra parênteses, coloque o texto entre aspas e feche os parênteses.",
+                exampleCode: "print(\"Olá!\")",
+                exampleOutput: "Olá!",
+                tip: "Ao executar o código na fase, o texto aparece na fala de Lia."),
             objectiveExample: "Experimente: <color=#7943CA>print</color>(<color=#B04337>\"Ola, mundo!\"</color>)",
             printOnly: true),
         new PhaseDefinition(
@@ -38,21 +32,13 @@ internal static class PhaseCatalog
                 "Crie a variavel inteira quantidade e use print() para exibi-la.",
             introLog: "> Fase 2 iniciada. Prepare seu codigo Python!",
             hint: "> DICA\nCrie uma variavel inteira, sem aspas, e mostre seu valor.\nquantidade = 3\nprint(quantidade)",
-            learningTitle: "Aprendendo números inteiros",
-            learningContent:
-                "<b>O que é?</b>\n" +
-                "Uma variável guarda um valor que pode ser usado " +
-                "durante a execução do programa. O tipo int " +
-                "representa números inteiros.\n\n" +
-                "<b>Como usar?</b>\n" +
-                "Escolha um nome para a variável e atribua um número.\n\n" +
-                "<b>Exemplo:</b>\n" +
-                "<color=#50378B>quantidade = 3\n" +
-                "print(quantidade)</color>\n\n" +
-                "<b>Resultado:</b>\n3\n\n" +
-                "<i>Dica: não coloque aspas ao redor do número " +
-                "se quiser armazenar um inteiro.</i>",
-            exampleCode: "quantidade = 3\nprint(quantidade)",
+            lesson: new LessonDefinition(
+                title: "Aprendendo números inteiros",
+                concept: "Uma variável guarda um valor. O tipo int representa números inteiros.",
+                howToUse: "Escolha um nome para a variável e use = para atribuir um número. Depois, use print() para mostrar o valor.",
+                exampleCode: "quantidade = 3\nprint(quantidade)",
+                exampleOutput: "3",
+                tip: "Escreva o número sem aspas para que o Python o trate como inteiro."),
             objectiveExample: "quantidade = 3; <color=#7943CA>print</color>(quantidade)",
             printOnly: false),
         new PhaseDefinition(
@@ -68,21 +54,13 @@ internal static class PhaseCatalog
             introLog: "> Fase 3 iniciada. Use +, -, * e / para organizar as maçãs.\nRole o objetivo para ver todas as etapas.",
             hint: "> DICA\nComece somando as maçãs em juntas. Reaproveite esse valor na subtração. " +
                 "Use a mesma variável grupos para dividir as maçãs e conferir o total pela multiplicação.",
-            learningTitle: "Aprendendo a calcular",
-            learningContent:
-                "<b>Os quatro operadores</b>\n" +
-                "+ soma, - subtrai, * multiplica e / divide.\n\n" +
-                "<b>Como usar?</b>\n" +
-                "Guarde o resultado de cada cálculo em uma variável. Você pode usar o valor dessa variável no próximo cálculo.\n\n" +
-                "<b>Exemplo:</b>\n" +
-                "<color=#50378B>" + CalculationExample + "</color>\n\n" +
-                "<b>Resultado:</b>\n15 12 3.0 12.0\n\n" +
-                "O operador / devolve um número com casas decimais, como 3.0.\n\n" +
-                "<b>A escolha da Lia</b>\n" +
-                "O exemplo usa números diferentes. No desafio, siga os valores e os nomes do objetivo. " +
-                "Você decide se as maçãs vão para 2 ou 5 grupos. " +
-                "Use a mesma quantidade de grupos para repartir as maçãs e conferir o total.",
-            exampleCode: CalculationExample,
+            lesson: new LessonDefinition(
+                title: "Aprendendo a calcular",
+                concept: "+ soma, - subtrai, * multiplica e / divide.",
+                howToUse: "Guarde cada resultado em uma variável e reutilize-o no cálculo seguinte. A divisão com / produz um decimal, como 3.0.",
+                exampleCode: CalculationExample,
+                exampleOutput: "15 12 3.0 12.0",
+                tip: "No desafio, use os valores do objetivo. Escolha 2 ou 5 grupos e mantenha essa escolha ao dividir as maçãs e conferir o total."),
             objectiveExample: "Exemplo: soma = 9 <color=#7943CA>+</color> 6",
             printOnly: false),
     };
@@ -102,9 +80,7 @@ internal sealed class PhaseDefinition
     public string Objective { get; }
     public string IntroLog { get; }
     public string Hint { get; }
-    public string LearningTitle { get; }
-    public string LearningContent { get; }
-    public string ExampleCode { get; }
+    public LessonDefinition Lesson { get; }
     public string ObjectiveExample { get; }
     public bool PrintOnly { get; }
 
@@ -114,9 +90,7 @@ internal sealed class PhaseDefinition
         string objective,
         string introLog,
         string hint,
-        string learningTitle,
-        string learningContent,
-        string exampleCode,
+        LessonDefinition lesson,
         string objectiveExample,
         bool printOnly)
     {
@@ -125,10 +99,29 @@ internal sealed class PhaseDefinition
         Objective = objective;
         IntroLog = introLog;
         Hint = hint;
-        LearningTitle = learningTitle;
-        LearningContent = learningContent;
-        ExampleCode = exampleCode;
+        Lesson = lesson;
         ObjectiveExample = objectiveExample;
         PrintOnly = printOnly;
+    }
+}
+
+internal sealed class LessonDefinition
+{
+    public string Title { get; }
+    public string Concept { get; }
+    public string HowToUse { get; }
+    public string ExampleCode { get; }
+    public string ExampleOutput { get; }
+    public string Tip { get; }
+
+    public LessonDefinition(string title, string concept, string howToUse,
+        string exampleCode, string exampleOutput, string tip)
+    {
+        Title = title;
+        Concept = concept;
+        HowToUse = howToUse;
+        ExampleCode = exampleCode;
+        ExampleOutput = exampleOutput;
+        Tip = tip;
     }
 }

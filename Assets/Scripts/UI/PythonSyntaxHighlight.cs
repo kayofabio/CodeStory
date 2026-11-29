@@ -29,16 +29,21 @@ public class PythonSyntaxHighlight : MonoBehaviour
         if (input == null || display == null) return;
         previous = input.text;
         input.textComponent.color = new Color(0, 0, 0, 0);
+        display.text = FormatCode(previous);
+    }
+
+    internal static string FormatCode(string code)
+    {
         var result = new StringBuilder(); int start = 0;
-        foreach (Match match in Tokens.Matches(previous))
+        foreach (Match match in Tokens.Matches(code))
         {
-            result.Append(Literal(previous.Substring(start, match.Index - start)));
+            result.Append(Literal(code.Substring(start, match.Index - start)));
             var color = match.Value.StartsWith("#") ? "287968" : match.Value.StartsWith("\"") || match.Value.StartsWith("'") ? "B04337" : "7943CA";
             result.Append("<color=#").Append(color).Append('>').Append(Literal(match.Value)).Append("</color>");
             start = match.Index + match.Length;
         }
-        result.Append(Literal(previous.Substring(start)));
-        display.text = result.ToString();
+        result.Append(Literal(code.Substring(start)));
+        return result.ToString();
     }
     private static string Literal(string value)
     {

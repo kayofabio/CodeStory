@@ -7,7 +7,10 @@ public class LearningPanelController : MonoBehaviour
     [Header("Painel")]
     [SerializeField] private GameObject learningPanel;
     [SerializeField] private TMP_Text learningTitle;
+    [SerializeField] private TMP_Text learningPhase;
     [SerializeField] private TMP_Text learningContent;
+    [SerializeField] private TMP_Text learningExample;
+    [SerializeField] private TMP_Text learningOutput;
 
     [Header("Botões")]
     [SerializeField] private Button learnButton;
@@ -32,17 +35,41 @@ public class LearningPanelController : MonoBehaviour
 
     public void AbrirPainel()
     {
-        PhaseDefinition definition = PhaseCatalog.Get(phaseManager.FaseAtual);
-        exemploAtual = definition?.ExampleCode;
-        learningTitle.text = definition?.LearningTitle ?? "Ajuda da fase";
-        learningContent.text = definition?.LearningContent ?? "Ainda não há uma explicação cadastrada para esta fase.";
+        int fase = phaseManager.FaseAtual;
+        var lesson = PhaseCatalog.Get(fase)?.Lesson;
+        exemploAtual = lesson?.ExampleCode;
+        learningTitle.text = lesson?.Title ?? "Ajuda da fase";
+        if (learningPhase != null) learningPhase.text = $"FASE {fase} / {phaseManager.TotalFases}";
+        learningContent.text = lesson == null ? "Ainda não há uma explicação cadastrada para esta fase."
+            : $"<b><color=#67429A>O que é?</color></b>\n{lesson.Concept}\n\n" +
+              $"<b><color=#67429A>Como usar</color></b>\n{lesson.HowToUse}\n\n" +
+              $"<b><color=#67429A>Dica</color></b>\n{lesson.Tip}";
+        if (learningExample != null && learningOutput != null)
+        {
+            learningExample.text = lesson == null ? "" : PythonSyntaxHighlight.FormatCode(lesson.ExampleCode);
+            learningOutput.text = lesson?.ExampleOutput ?? "";
+        }
+        else if (lesson != null)
+        {
+            learningContent.text += $"\n\n<b>Exemplo</b>\n{PythonSyntaxHighlight.FormatCode(lesson.ExampleCode)}" +
+                $"\n\n<b>Saída do exemplo</b>\n{lesson.ExampleOutput}";
+        }
         useExampleButton.interactable = !string.IsNullOrEmpty(exemploAtual);
         learningPanel.SetActive(true);
+        var scroll = learningContent.GetComponentInParent<ScrollRect>();
+        if (scroll != null)
+        {
+            Canvas.ForceUpdateCanvases();
+            scroll.StopMovement();
+            scroll.verticalNormalizedPosition = 1;
+        }
+        closeButton.Select();
     }
 
     public void FecharPainel()
     {
         learningPanel.SetActive(false);
+        learnButton.Select();
     }
 
     private void OnDestroy()
