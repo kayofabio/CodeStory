@@ -114,10 +114,22 @@ public static class StoryLayoutValidation
             var learning = all.Single(t => t.name == "LearningOverlay").gameObject;
             var learn = all.Single(t => t.name == "LearnButton").GetComponent<Button>();
             var settings = all.Single(t => t.name == "SettingsButton").GetComponent<Button>();
+            var settingsOverlay = all.Single(t => t.name == "SettingsOverlay").gameObject;
+            var closeSettings = all.Single(t => t.name == "CloseSettingsButton").GetComponent<Button>();
+            var quitGame = all.Single(t => t.name == "QuitGameButton").GetComponent<Button>();
             void CheckSharedButtons()
             {
-                if (!learn.isActiveAndEnabled || !learn.IsInteractable() || !settings.isActiveAndEnabled)
+                if (!learn.isActiveAndEnabled || !learn.IsInteractable() || !settings.isActiveAndEnabled
+                    || !settings.IsInteractable() || settingsOverlay.activeSelf)
                     throw new Exception($"Shared buttons are unavailable in phase {phase.FaseAtual}");
+
+                string code = input.text;
+                settings.onClick.Invoke();
+                if (!settingsOverlay.activeSelf || !quitGame.IsInteractable())
+                    throw new Exception($"Settings did not open in phase {phase.FaseAtual}");
+                closeSettings.onClick.Invoke();
+                if (settingsOverlay.activeSelf || input.text != code)
+                    throw new Exception("Closing settings changed the editor or left the panel open");
             }
 
             CheckSharedButtons();
@@ -161,11 +173,13 @@ public static class StoryLayoutValidation
                     int startingPhase = phase.FaseAtual;
                     input.text = code; execute.onClick.Invoke();
                     if (execute.interactable) throw new Exception("Execute button did not lock");
+                    if (quitGame.interactable) throw new Exception("Quit did not lock during Python execution");
                     previous.onClick.Invoke();
                     if (previous.interactable || phase.FaseAtual != startingPhase)
                         throw new Exception("The previous button allowed navigation during Python execution");
                     if (await Task.WhenAny(done.Task, Task.Delay(15000)) != done.Task) throw new TimeoutException("Python did not complete");
                     if (!execute.interactable) throw new Exception("Execute button did not unlock");
+                    if (!quitGame.interactable) throw new Exception("Quit did not unlock after Python execution");
                     if (previous.interactable != phase.TemFaseAnterior)
                         throw new Exception("The previous button did not refresh after Python execution");
                 }

@@ -62,8 +62,7 @@ public static class StoryLayoutBuilder
         Place(settings.transform, masthead, 1, 0, 1, 1, -288, 8, -20, -7);
         var settingsLabel = settings.GetComponentInChildren<TMP_Text>(true);
         settingsLabel.fontSize = 21;
-        settingsLabel.color = Hex("686383");
-        settings.interactable = false;
+        settings.interactable = true;
         var input = Find("CodeInput").GetComponent<TMP_InputField>();
         Place(input.transform, ide, 0, 0, 1, 1, 10, 105, -10, -55);
         Paint(input.transform, Hex("FFFDF5")); input.GetComponent<PixelFrame>().style=PixelFrame.Style.Paper;
@@ -182,6 +181,7 @@ public static class StoryLayoutBuilder
         Assign(presentation, "childhood", ImportArt("Assets/Art/Story/childhood-apples-approved.png"));
         Assign(presentation, "picnic", ImportArt("Assets/Art/Story/picnic-apples.png"));
         var gameManager = UnityEngine.Object.FindAnyObjectByType<GameManager>();
+        BuildSettingsPanel(settings, gameManager);
         Assign(gameManager, "presentation", presentation);
         Assign(gameManager, "ideController", controller);
         Assign(gameManager, "previousPhaseButton", previous);
@@ -261,6 +261,47 @@ public static class StoryLayoutBuilder
         Assign(learning, "useExampleButton", useExample);
         Assign(learning, "phaseManager", UnityEngine.Object.FindAnyObjectByType<PhaseManager>());
         Assign(learning, "ideController", controller);
+        overlay.gameObject.SetActive(false);
+    }
+
+    static void BuildSettingsPanel(Button settings, GameManager gameManager)
+    {
+        var overlay = Plain("SettingsOverlay", root, new Color(.16f, .15f, .33f, .65f), 0, 0, 1, 1, 0, 0, 0, 0);
+        overlay.GetComponent<Image>().raycastTarget = true;
+        overlay.SetAsLastSibling();
+
+        var panel = Box("SettingsPanel", overlay, Cream);
+        Place(panel, overlay, .29f, .5f, .71f, .5f, 0, -145, 0, 145);
+        var header = Box("SettingsHeader", panel, Lavender);
+        Place(header, panel, 0, 1, 1, 1, 12, -80, -12, -12);
+        header.GetComponent<PixelFrame>().style = PixelFrame.Style.Header;
+        Icon("SettingsIcon", header, PixelIcon.Kind.Gear, 0, .5f, 20, -19, 58, 19);
+        Label("SettingsTitle", header, "Configurações", 42, FontStyles.Bold, 0, 0, 1, 1, 78, 0, -20, 0);
+
+        var language = Box("SettingsLanguage", panel, Hex("F3EAFB"));
+        Place(language, panel, 0, 1, 1, 1, 22, -183, -22, -96);
+        language.GetComponent<PixelFrame>().style = PixelFrame.Style.Paper;
+        Label("LanguageLabel", language, "Idioma do jogo", 23, FontStyles.Normal, 0, 0, .60f, 1, 19, 0, 0, 0);
+        var languageValue = Label("LanguageValue", language, "Português", 23, FontStyles.Normal,
+            .60f, 0, 1, 1, 0, 0, -19, 0);
+        languageValue.alignment = TextAlignmentOptions.MidlineRight;
+
+        Plain("SettingsFooterRule", panel, Hex("CCC3E6"), 0, 0, 1, 0, 22, 89, -22, 92);
+        var close = NewButton("CloseSettingsButton", panel, "Fechar", null, 0, 0);
+        Place(close.transform, panel, 0, 0, 0, 0, 22, 21, 186, 69);
+        var quit = NewButton("QuitGameButton", panel, "Sair do jogo", null, 1, 1);
+        StyleButton(quit, Hex("FFC5B8"), "Sair do jogo");
+        Place(quit.transform, panel, 1, 0, 1, 0, -244, 21, -22, 69);
+        close.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnRight = quit };
+        quit.navigation = new Navigation { mode = Navigation.Mode.Explicit, selectOnLeft = close };
+
+        var controller = settings.GetComponent<SettingsPanelController>()
+            ?? settings.gameObject.AddComponent<SettingsPanelController>();
+        Assign(controller, "settingsPanel", overlay.gameObject);
+        Assign(controller, "settingsButton", settings);
+        Assign(controller, "closeButton", close);
+        Assign(controller, "quitButton", quit);
+        Assign(controller, "gameManager", gameManager);
         overlay.gameObject.SetActive(false);
     }
 
