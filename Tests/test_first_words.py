@@ -64,6 +64,27 @@ class FirstWordsTests(unittest.TestCase):
         self.assertTrue(result["temQuantidade"])
         self.assertEqual(result["quantidade"], 3)
 
+    def test_phase_two_accepts_any_integer_variable_name(self):
+        for name in ["macas", "total", "x", "minhas_macas", "maçãs", "_lanche"]:
+            with self.subTest(name=name):
+                result = self.run_code(f"{name} = 3\nprint({name})", restricted=False)
+                self.assertTrue(result["temQuantidade"])
+                self.assertEqual(result["quantidade"], 3)
+                self.assertEqual(result["saida"], "3\n")
+
+    def test_phase_two_rejects_non_integer_variables(self):
+        for code in ['macas = "3"\nprint(macas)', 'macas = 3.0\nprint(macas)',
+                     'macas = True\nprint(macas)', 'print(3)']:
+            with self.subTest(code=code):
+                self.assertFalse(self.run_code(code, restricted=False)["temQuantidade"])
+
+    def test_phase_two_preserves_values_and_definition_order(self):
+        for value in [-2, 0, 3, 5]:
+            result = self.run_code(f"macas = {value}\nprint(macas)", restricted=False)
+            self.assertEqual(result["quantidade"], value)
+        result = self.run_code('nome = "Lia"\nmacas = 2\nquantidade = 8\nmacas = 4\nprint(macas)', restricted=False)
+        self.assertEqual(result["quantidade"], 4)
+
     def test_picnic_accepts_both_group_sizes(self):
         for groups, output in [(2, "12 10 5.0 10.0\n"), (5, "12 10 2.0 10.0\n")]:
             with self.subTest(groups=groups):

@@ -9,6 +9,16 @@ public class SettingsPanelController : MonoBehaviour
     [SerializeField] private Button quitButton;
     [SerializeField] private GameManager gameManager;
 
+    private void Awake()
+    {
+        var previous = settingsPanel;
+        int sibling = previous.transform.GetSiblingIndex();
+        settingsPanel = SharedSettingsPanel.Create(previous.transform.parent, out closeButton, out quitButton);
+        settingsPanel.transform.SetSiblingIndex(sibling);
+        previous.SetActive(false);
+        Destroy(previous);
+    }
+
     private void OnEnable()
     {
         settingsButton.onClick.AddListener(AbrirPainel);

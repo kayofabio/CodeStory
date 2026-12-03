@@ -104,7 +104,10 @@ with contextlib.redirect_stdout(captura):
         run_name="__main__"
     )
 
-quantidade = variaveis.get("quantidade")
+# The lesson teaches integer variables, not a mandatory identifier. Use the
+# first integer in definition order; runpy's metadata contains no integer values.
+# Keep the JSON field names for compatibility with the Unity result model.
+quantidade = next((valor for valor in variaveis.values() if type(valor) is int), None)
 tem_quantidade = type(quantidade) is int
 
 resposta = {

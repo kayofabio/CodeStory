@@ -70,3 +70,29 @@ Fase 1: o wrapper valida a arvore Python antes de executar. Aceita apenas chamad
 A ilustração `Assets/Art/Story/picnic-apples.png` foi gerada com a ferramenta integrada ImageGen usando a imagem da infância da Lia como referência.
 
 > Use case: illustration-story. Create the next scene for the original CodeStory game by reimagining this reference as an outdoor picnic. Keep Lia’s recognizable brown forehead curl, rosy cheeks, smiling face, and blue sweater with a small bear on it. Show Lia sitting on a blue-and-cream checkered picnic blanket, organizing red apples between two small wicker baskets, in a sunny park under a leafy apple tree. Match the reference’s crisp pixel-art clusters, warm golden sunlight, approachable children's storybook proportions, and soft lavender shadows. Landscape 3:2, full bleed. Place Lia near the horizontal center with her head, hands, apples, and baskets in the central 70%, so they remain visible when cropped. Keep the upper left quiet with blue sky so the game can overlay a speech bubble. Draw the baskets naturally without emphasizing a count of visible apples. No letters, numbers, overlays, frames, logos or watermark.
+
+## Menu principal (dezembro de 2026)
+
+Abra Assets/Scenes/Menu.unity e aperte Play. Menu e a primeira cena habilitada em EditorBuildSettings; MVP continua disponivel para testar as fases diretamente.
+
+O controlador MainMenuController constroi os botoes sobre a arte aprovada, preservando a proporcao 16:9 com margens em telas diferentes. Jogar abre a selecao de capitulos; escolher Lia carrega MVP. Opcoes abre as configuracoes compartilhadas com o jogo; Creditos mostra equipe, arte e fontes; Sair encerra o aplicativo (ou Play no editor). Escape fecha os paineis do menu ou retorna da selecao de capitulos.
+
+Arte: Assets/Art/Menu/menu-background.png. Gerada com a ferramenta integrada de imagens a partir da proposta aprovada. Instrucao usada: remover apenas os quatro botoes e seus textos, preenchendo com a parede lavanda, mantendo titulo codeStory, mobiliario, cores, iluminacao, pixel art e enquadramento.
+
+Validacao: scripts runtime e editor compilados sem erros usando as referencias do Unity instalado. A verificacao visual pode ser executada em CodeStory > Validar menu e gerar previas; resultados em Temp/MenuPreviews. Ainda e necessario conferir Jogar, Opcoes e Sair no Play apos a importacao.
+
+Menu animado: todos os botoes principais usam creme. MenuButtonHover aumenta a escala para 1.04 em aproximadamente 0.13 s quando o mouse entra e retorna ao sair; botoes desabilitados nao expandem e o estado e reiniciado ao fechar paineis. MenuTitleFloat desloca apenas o titulo em +/-5 pixels, ciclo de 4 segundos, usando tempo independente da escala de tempo.
+
+Camadas separadas em Assets/Art/Menu/Resources/CodeStoryMenu: background.png (sem titulo) e title.png (RGBA transparente). Criadas pela ferramenta integrada de imagens com as instrucoes de remover somente o titulo da parede e extrair codeStory preservando letras, cores e sombra em fundo transparente. A arte original permanece preservada. Nenhuma cena existente foi modificada neste ajuste.
+
+Validacao deste ajuste: compilacao C# sem erros; transparencia do titulo confirmada (alpha 0..255). Movimento e hover ainda precisam ser conferidos no Play apos a importacao.
+
+Configuracoes compartilhadas: o painel original da MVP foi extraido, preservando seus 13 objetos e 59 registros serializados, para Assets/Resources/UI/SettingsPanel.prefab. Menu e jogo agora instanciam esse mesmo prefab por SharedSettingsPanel. O controlador das fases continua bloqueando Sair durante a execucao de Python. Opcoes no menu usa o painel original com Idioma do jogo, Portugues, Fechar e Sair do jogo; a antiga opcao exclusiva de tela cheia do menu foi removida. A musica pertence a cena e nao e reiniciada ao abrir ou fechar o painel. A barra de volume ainda nao foi implementada.
+
+Verificacoes: compilacao C# sem erros; referencias internas da extracao conferidas (sem referencias a objetos externos da cena). Ainda falta conferir os cliques no Play apos importar o prefab.
+
+Volume compartilhado: SettingsVolumeControl adiciona ao painel original a barra de musica (0..100%), icone pixelado de alto-falante/mudo e porcentagem. O painel foi ampliado em altura para manter espaco entre idioma, volume e botoes. BackgroundMusic aplica o valor salvo a cada nova faixa e atualiza a fonte atual em tempo real. PlayerPrefs grava CodeStory.MusicVolume; a persistencia em disco ocorre ao fechar o painel, pausar o aplicativo ou sair, evitando gravacoes em disco durante cada movimento do slider. A navegacao por teclado permite subir dos botoes para o slider, usar as setas e voltar para Fechar. Compilacao C# aprovada; falta verificacao visual e auditiva no Play.
+
+Selecao de capitulos: Jogar abre tres cards. Lia inicia MVP com as fases existentes; os outros dois mostram cadeado e estatica discreta, sem acao. Voltar/Escape restaura o menu. A musica do menu continua na selecao e para somente ao escolher Lia. Estatica procedural 48x64 a 8 atualizacoes/s; textura liberada ao destruir a tela.
+Retrato aprovado: Assets/Art/Menu/Resources/CodeStoryMenu/lia-portrait.png. Segunda versao criada com ImageGen integrado. Prompt da revisao: reduzir somente as orelhas, torna-las naturais e parcialmente cobertas pelo cabelo, preservando identidade, roupa, pose, fundo, cores e estilo.
+Validacao: runtime e editor compilados com referencias Unity; hash do retrato identico ao aprovado. Validador de previas ampliado para verificar os dois cards bloqueados, retrato carregado e retorno ao menu. Esse validador e o fluxo em Play ainda nao foram executados nesta alteracao.

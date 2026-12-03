@@ -22,6 +22,7 @@ public class GameManager : MonoBehaviour
 
     private void Start()
     {
+        BackgroundMusic.Play(gameObject, "Music/game");
         pythonRunner = new PythonRunner();
         phaseEvaluator = new PhaseEvaluator();
         maiorFaseLiberada = phaseManager.FaseAtual;

@@ -22,7 +22,7 @@ public class PhaseEvaluator
                 }
 
                 return new ResultadoFase(null, null, null, concluida: false,
-                    feedback: "> Voce precisa criar a variavel inteira quantidade.");
+                    feedback: "> Crie uma variavel com um numero inteiro, usando o nome que quiser, e mostre seu valor com print().");
             case 3:
                 return AvaliarPiquenique(resultado);
             default:

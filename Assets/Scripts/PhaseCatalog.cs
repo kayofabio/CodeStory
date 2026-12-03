@@ -29,9 +29,9 @@ internal static class PhaseCatalog
             intro: "Lia cresceu! Agora vamos ajuda-la a contar as macas do lanche.",
             objective: "Fase 2 — Guardando numeros inteiros\n" +
                 "Ajude Lia a separar as macas. " +
-                "Crie a variavel inteira quantidade e use print() para exibi-la.",
+                "Crie uma variavel com o nome que quiser, guarde um numero inteiro e use print() para exibi-lo.",
             introLog: "> Fase 2 iniciada. Prepare seu codigo Python!",
-            hint: "> DICA\nCrie uma variavel inteira, sem aspas, e mostre seu valor.\nquantidade = 3\nprint(quantidade)",
+            hint: "> DICA\nEscolha um nome para sua variavel e guarde um inteiro, sem aspas.\nExemplo: macas = 3\nprint(macas)",
             lesson: new LessonDefinition(
                 title: "Aprendendo números inteiros",
                 concept: "Uma variável guarda um valor. O tipo int representa números inteiros.",
